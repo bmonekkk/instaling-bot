@@ -10,6 +10,7 @@
 // minutes until a session is done.
 
 const config = require('../src/config.js');
+const {loadStats, weekSessions} = require('../src/stats.js');
 const {
     DEFAULT_TIME,
     dateKey,
@@ -18,6 +19,7 @@ const {
     markNotified,
     parseTime,
     repeatMinutes,
+    weeklyGoal,
     sendSystemNotification
 } = require('../src/reminder.js');
 
@@ -47,11 +49,16 @@ async function tick() {
     }
 
     const state = await loadState();
-    if (!isReminderDue(config, state, now)) {
+    const stats = await loadStats();
+    const doneThisWeek = weekSessions(stats, now);
+    if (!isReminderDue(config, state, now, doneThisWeek)) {
         const today = dateKey(now);
         const waiting = now.getHours() * 60 + now.getMinutes() < time.hours * 60 + time.minutes;
         const repeat = repeatMinutes(config.reminder);
-        if (waiting) {
+        const goal = weeklyGoal(config.reminder);
+        if (goal > 0 && doneThisWeek >= goal) {
+            status(`[REMIND] Cel tygodnia zrobiony (${doneThisWeek}/${goal}). Następne przypomnienie w poniedziałek.`);
+        } else if (waiting) {
             status(`[REMIND] Czekam do ${time.text}...`);
         } else if (state.lastSession === today) {
             status(`[REMIND] Dzisiejsza sesja jest już odhaczona (${today}).`);

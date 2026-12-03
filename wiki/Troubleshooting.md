@@ -26,6 +26,18 @@ aplikację na pierwszym planie na czas sesji (przypomnienie i tak dotrze).
 
 Włącz uprawnienie powiadomień w ustawieniach aplikacji i ponownie dotknij ⏰.
 
+### Userscript nie pokazuje przypomnień
+
+To celowe — userscript działa tylko przy otwartej karcie, więc przypomnienia (i tygodniowy
+cel sesji) są w aplikacjach desktop, Android i iOS.
+
+### Logowanie na iOS: brak czystego przycisku „Gotowe”
+
+Strona logowania to formularz www, więc iOS pokazuje tam swój systemowy pasek. Aplikacja
+otwiera **natywny arkusz logowania** z polami Email/login i Hasło oraz przyciskiem
+**Gotowe**; jeśli go zamkniesz, możesz zalogować się bezpośrednio na stronie. Po
+powodzeniu wpisy trafiają do formularza www.
+
 ### IPA nie instaluje się w SideStore/AltStore
 
 Plik jest niepodpisany. Podpisz go własnym Apple ID; darmowe konto wymaga odświeżenia po

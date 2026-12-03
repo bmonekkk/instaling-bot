@@ -101,6 +101,33 @@ function cutoffKey(period, now = new Date()) {
     return dateKey(start);
 }
 
+/** Monday 00:00 of the week containing `now` (ISO weeks start on Monday). */
+function startOfWeek(now = new Date()) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const offset = (date.getDay() + 6) % 7; // Monday = 0 … Sunday = 6
+    date.setDate(date.getDate() - offset);
+    return date;
+}
+
+/** {from, to} date keys for the current Monday–Sunday week. */
+function weekRange(now = new Date()) {
+    return {from: dateKey(startOfWeek(now)), to: dateKey(now)};
+}
+
+/**
+ * Sessions recorded since Monday of the current week. Drives the optional
+ * weekly goal that silences reminders once enough sessions are done.
+ */
+function weekSessions(stats, now = new Date()) {
+    const from = dateKey(startOfWeek(now));
+    let sessions = 0;
+    for (const [key, raw] of Object.entries(stats?.days ?? {})) {
+        if (key < from) continue;
+        sessions += normalizeDay(raw).sessions;
+    }
+    return sessions;
+}
+
 function summarize(stats, {period = 'week', now = new Date()} = {}) {
     const bucketDays = Object.prototype.hasOwnProperty.call(PERIODS, period)
         ? PERIODS[period]
@@ -168,6 +195,9 @@ module.exports = {
     saveStats,
     recordSession,
     cutoffKey,
+    startOfWeek,
+    weekRange,
+    weekSessions,
     summarize,
     summarizeAll
 };

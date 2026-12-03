@@ -540,3 +540,82 @@ test('getStats aggregates days and exposes today, total, session and streak', ()
     assert.equal(stats.periods.all.activeDays, 2);
     assert.equal(stats.periods.all.percent, 90);
 });
+
+test('getStats exposes the Monday-start weekly session count for the weekly goal', () => {
+    // Thursday 2026-10-29; the week starts Monday 2026-10-26.
+    const now = new Date('2026-10-29T12:00:00');
+    const storage = memoryStorage({
+        stats: {
+            '2026-10-25': {sessions: 1}, // Sunday of the previous week
+            '2026-10-26': {sessions: 1}, // Monday
+            '2026-10-28': {sessions: 2}
+        }
+    });
+    const engine = createEngine({storage, language: 'pl', onEvent: () => {}});
+    const stats = engine.getStats(now);
+
+    assert.equal(stats.thisWeek.sessions, 3);
+    assert.equal(stats.thisWeek.from, '2026-10-26');
+    assert.equal(stats.thisWeek.to, '2026-10-29');
+});
+
+test('mobile engine clicks continue on a get-ready page instead of finishing', async () => {
+    // Regression: a pre-session page can contain finish-like words ("Wyniki")
+    // while still offering "Kontynuuj". The engine must click it and answer,
+    // not report the session as finished.
+    const dom = new JSDOM(`<!doctype html><html><body>
+        <h1>Wyniki</h1>
+        <p>Przygotuj się do sesji.</p>
+        <button id="continue">Kontynuuj</button>
+    </body></html>`, {url: 'https://instaling.pl/learning'});
+
+    globalThis.window = dom.window;
+    globalThis.document = dom.window.document;
+    globalThis.Event = dom.window.Event;
+    globalThis.KeyboardEvent = dom.window.KeyboardEvent;
+    globalThis.MouseEvent = dom.window.MouseEvent;
+    globalThis.PointerEvent = dom.window.PointerEvent ?? dom.window.MouseEvent;
+    globalThis.HTMLInputElement = dom.window.HTMLInputElement;
+    globalThis.HTMLTextAreaElement = dom.window.HTMLTextAreaElement;
+    globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+    dom.window.Element.prototype.getClientRects = () => [{width: 100, height: 20}];
+    dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+
+    const doc = dom.window.document;
+    doc.querySelector('#continue').addEventListener('click', () => {
+        doc.body.innerHTML = `
+            <div class="usage_example">I have a house.</div>
+            <div class="translations">dom</div>
+            <input id="answer" type="text">
+            <button id="check">Sprawdź</button>
+            <button id="next_word" hidden>Dalej</button>
+            <div id="word" hidden></div>`;
+        const check = doc.querySelector('#check');
+        const next = doc.querySelector('#next_word');
+        check.addEventListener('click', () => {
+            doc.querySelector('#word').textContent = 'house';
+            doc.querySelector('#word').hidden = false;
+            next.hidden = false;
+        });
+        next.addEventListener('click', () => {
+            doc.body.innerHTML = '<p>Koniec sesji. Gratulacje!</p>';
+        });
+    });
+
+    const storage = memoryStorage({
+        savedWords: [{polish: 'dom', english: 'house', sentence: 'I have a house.'}]
+    });
+    const engine = createEngine({
+        storage,
+        config: fastConfig,
+        language: 'pl',
+        onEvent: () => {}
+    });
+
+    await engine.start();
+    const state = await waitForStatus(engine, 'finished', 30000);
+    assert.equal(state.status, 'finished', state.lastError);
+    assert.equal(state.answers, 1);
+    assert.equal(state.correct, 1);
+    dom.window.close();
+});

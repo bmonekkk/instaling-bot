@@ -116,6 +116,11 @@
                                 <option value="180" data-i18n="repeat.180">Co 3 godziny</option>
                             </select>
                         </label>
+                        <label class="field" for="reminder-weekly-goal">
+                            <span data-i18n="reminder.weeklyGoal">Tygodniowy cel sesji (0 = wyłączony)</span>
+                            <input id="reminder-weekly-goal" type="number" min="0" max="99" step="1" value="0">
+                        </label>
+                        <p class="hint" id="reminder-progress" hidden></p>
                         <div class="check-stack">
                             <label class="check"><input id="run-in-tray" type="checkbox"> <span data-i18n="reminder.tray">Działaj w zasobniku po zamknięciu okna</span></label>
                             <label class="check"><input id="start-at-login" type="checkbox"> <span data-i18n="reminder.autostart">Uruchamiaj przy logowaniu systemu</span></label>

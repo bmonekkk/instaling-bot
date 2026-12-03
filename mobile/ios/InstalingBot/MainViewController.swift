@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 import UserNotifications
 
-final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate {
+final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, UIAdaptivePresentationControllerDelegate {
 
     private static let startURL = URL(string: "https://instaling.pl/")!
     private static let releasesURL = URL(string: "https://github.com/bmonekkk/instaling-bot/releases/latest")!
@@ -38,6 +38,8 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
     private var pageReady = false
     private var pendingStart = false
     private var lastStatus = "idle"
+    private var loginSheetVisible = false
+    private var loginSheetDismissed = false
 
     private let labels: [String: [String]] = [
         "pl": ["Start", "Stop", "Gotowy", "Uruchamianie...", "Pracuję...", "Zatrzymywanie...",
@@ -56,7 +58,8 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
                "Pauza przed pisaniem min (ms)", "Pauza przed pisaniem max (ms)",
                "Pauza po błędzie min (ms)", "Pauza po błędzie max (ms)",
                "Pauza po poprawnej min (ms)", "Pauza po poprawnej max (ms)",
-               "Wesprzyj na Ko-fi"],
+               "Wesprzyj na Ko-fi", "Tygodniowy cel sesji", "Logowanie", "Zaloguj",
+               "Email / login", "Hasło"],
         "en": ["Start", "Stop", "Ready", "Starting...", "Working...", "Stopping...",
                "Session finished", "Error", "Stopped", "Update",
                "Session settings", "Answer accuracy (%)", "Repeat reminder",
@@ -74,7 +77,8 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
                "Min pause before typing (ms)", "Max pause before typing (ms)",
                "Min pause after a mistake (ms)", "Max pause after a mistake (ms)",
                "Min pause after a correct answer (ms)", "Max pause after a correct answer (ms)",
-               "Support on Ko-fi"]
+               "Support on Ko-fi", "Weekly session goal", "Log in", "Log in",
+               "Email / login", "Password"]
     ]
 
     private func label(_ index: Int) -> String {
@@ -385,12 +389,15 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             let reason = event["reason"] as? String ?? ""
             if answers > 0, reason != "error" {
                 // Today's session is done: drop any reminder still queued for
-                // today and queue the next days instead.
+                // today and queue the next days instead. Sync the weekly count
+                // first so the weekly goal is taken into account.
                 UserDefaults.standard.set(Self.dateKey(), forKey: "last_session_date")
                 UNUserNotificationCenter.current()
                     .removePendingNotificationRequests(withIdentifiers: Self.reminderIdentifiers)
                 if UserDefaults.standard.bool(forKey: "reminder") {
-                    scheduleReminder(fromTomorrow: true)
+                    syncWeekProgress { [weak self] in
+                        self?.scheduleReminder(fromTomorrow: true)
+                    }
                 }
             }
         default:
@@ -452,6 +459,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             pendingStart = false
             webView.evaluateJavaScript("window.__instalingBotEngine && window.__instalingBotEngine.start()")
         }
+        detectLoginPage()
         refreshStats()
     }
 
@@ -543,6 +551,10 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
 
     private var reminderRepeat: Int {
         max(0, intSetting("reminder_repeat", 0))
+    }
+
+    private var reminderWeeklyGoal: Int {
+        min(99, max(0, intSetting("reminder_weekly_goal", 0)))
     }
 
     private var reminderHour: Int {
@@ -649,6 +661,10 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         stack.addArrangedSubview(makeFieldLabel(label(12)))
         stack.addArrangedSubview(repeatButton)
 
+        let weeklyGoalField = makeNumberField(String(reminderWeeklyGoal))
+        stack.addArrangedSubview(makeFieldLabel(label(57)))
+        stack.addArrangedSubview(weeklyGoalField)
+
         let buttons = UIStackView()
         buttons.axis = .horizontal
         buttons.spacing = 10
@@ -701,6 +717,8 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             UserDefaults.standard.set(time.hour ?? Self.defaultReminderHour, forKey: "reminder_hour")
             UserDefaults.standard.set(time.minute ?? Self.defaultReminderMinute, forKey: "reminder_minute")
             UserDefaults.standard.set(repeatSelection.value, forKey: "reminder_repeat")
+            let weeklyGoalValue = min(99, max(0, Int(weeklyGoalField.text ?? "") ?? 0))
+            UserDefaults.standard.set(weeklyGoalValue, forKey: "reminder_weekly_goal")
             self.applyConfigToEngine()
             if UserDefaults.standard.bool(forKey: "reminder") {
                 self.scheduleReminder()
@@ -746,9 +764,14 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         field.leftViewMode = .always
         field.heightAnchor.constraint(equalToConstant: 44).isActive = true
         // The number pad has no return key, so float a classic Done button just
-        // above it. A full-width UIToolbar gets the system glass capsule
-        // treatment on iOS 26 and a solid bar hides the page, so keep the
-        // accessory view transparent and draw only the beveled button.
+        // above it (see makeDoneAccessory).
+        field.inputAccessoryView = makeDoneAccessory()
+        return field
+    }
+
+    /// Transparent accessory bar with only the beveled Done button, used by the
+    /// settings fields and the native login sheet.
+    private func makeDoneAccessory() -> UIView {
         let bar = UIView(frame: CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 50))
         bar.backgroundColor = .clear
         bar.autoresizingMask = [.flexibleWidth]
@@ -768,9 +791,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             done.widthAnchor.constraint(equalToConstant: 104),
             done.heightAnchor.constraint(equalToConstant: 36)
         ])
-
-        field.inputAccessoryView = bar
-        return field
+        return bar
     }
 
     /// Hides the keyboard from the numeric accessory bar, whatever field (or
@@ -782,6 +803,159 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             from: nil,
             for: nil
         )
+    }
+
+    // MARK: - Native login sheet
+
+    /// The login form is the website's own inputs, so iOS shows its system form
+    /// bar there. Detect that page and offer the same classic fields (with the
+    /// clean Done accessory) as a native sheet; submitting fills the web form
+    /// and clicks its button.
+    private func detectLoginPage() {
+        guard let webView else { return }
+        let script = "!!document.querySelector('#log_email, input[name=\"log_email\"]')"
+        webView.evaluateJavaScript(script) { [weak self] result, _ in
+            guard let self else { return }
+            let onLoginPage = (result as? Bool) ?? false
+            guard onLoginPage else {
+                self.loginSheetDismissed = false
+                return
+            }
+            guard !self.loginSheetVisible, !self.loginSheetDismissed else { return }
+            self.presentLoginSheet()
+        }
+    }
+
+    private func makeLoginField(placeholder: String, secure: Bool) -> UITextField {
+        let field = UITextField()
+        field.placeholder = placeholder
+        field.textColor = ClassicPalette.ink
+        field.font = .systemFont(ofSize: 15)
+        field.backgroundColor = .white
+        field.layer.cornerRadius = 0
+        field.layer.borderWidth = 2
+        field.layer.borderColor = ClassicPalette.windowDarker.cgColor
+        field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 1))
+        field.leftViewMode = .always
+        field.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        field.keyboardAppearance = .light
+        field.autocapitalizationType = .none
+        field.autocorrectionType = .no
+        field.isSecureTextEntry = secure
+        field.keyboardType = secure ? .default : .emailAddress
+        field.textContentType = secure ? .password : .username
+        field.returnKeyType = secure ? .go : .next
+        field.inputAccessoryView = makeDoneAccessory()
+        return field
+    }
+
+    private func presentLoginSheet() {
+        guard !loginSheetVisible, presentedViewController == nil else { return }
+        loginSheetVisible = true
+        webView?.endEditing(true)
+
+        let controller = UIViewController()
+        controller.view.backgroundColor = ClassicPalette.window
+
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        controller.view.addSubview(stack)
+
+        let heading = UILabel()
+        heading.text = label(58)
+        heading.textColor = ClassicPalette.ink
+        heading.font = .boldSystemFont(ofSize: 18)
+        stack.addArrangedSubview(heading)
+
+        let email = makeLoginField(placeholder: label(60), secure: false)
+        stack.addArrangedSubview(email)
+        let password = makeLoginField(placeholder: label(61), secure: true)
+        stack.addArrangedSubview(password)
+
+        let buttons = UIStackView()
+        buttons.axis = .horizontal
+        buttons.spacing = 10
+        buttons.distribution = .fillEqually
+
+        let cancel = ClassicButton(title: label(15), fill: ClassicPalette.window, foreground: .black)
+        cancel.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        cancel.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            self.loginSheetVisible = false
+            self.loginSheetDismissed = true
+            controller.dismiss(animated: true)
+        }, for: .touchUpInside)
+
+        let submit = ClassicButton(title: label(59), fill: ClassicPalette.title1, foreground: .white)
+        submit.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        submit.addAction(UIAction { [weak self] _ in
+            self?.submitLogin(email: email.text ?? "", password: password.text ?? "")
+        }, for: .touchUpInside)
+
+        buttons.addArrangedSubview(cancel)
+        buttons.addArrangedSubview(submit)
+        stack.addArrangedSubview(buttons)
+
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: controller.view.safeAreaLayoutGuide.topAnchor, constant: 20),
+            stack.leadingAnchor.constraint(equalTo: controller.view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: controller.view.safeAreaLayoutGuide.trailingAnchor, constant: -20)
+        ])
+
+        present(controller, animated: true) { [weak controller] in
+            controller?.presentationController?.delegate = self
+        }
+    }
+
+    private func submitLogin(email: String, password: String) {
+        guard let webView else { return }
+        let emailJSON = Self.jsonString(email)
+        let passwordJSON = Self.jsonString(password)
+        let script = """
+        (function(){
+            function setValue(el, value){
+                if(!el) return false;
+                var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+                var setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+                setter.call(el, value);
+                el.dispatchEvent(new Event('input', {bubbles:true}));
+                el.dispatchEvent(new Event('change', {bubbles:true}));
+                return true;
+            }
+            var email = document.querySelector('#log_email, input[name="log_email"]');
+            var pass = document.querySelector('#log_password, input[name="log_password"]');
+            if(!email || !pass) return false;
+            setValue(email, \(emailJSON));
+            setValue(pass, \(passwordJSON));
+            var button = document.querySelector('#main-container form button[type="submit"], form button[type="submit"], button[type="submit"]');
+            if(button){ button.click(); return true; }
+            var form = email.form || pass.form;
+            if(form){ form.submit(); return true; }
+            return false;
+        })()
+        """
+        webView.evaluateJavaScript(script) { [weak self] result, _ in
+            guard let self else { return }
+            guard (result as? Bool) ?? false else { return }
+            self.loginSheetVisible = false
+            self.loginSheetDismissed = true
+            self.presentedViewController?.dismiss(animated: true)
+        }
+    }
+
+    private static func jsonString(_ value: String) -> String {
+        if let data = try? JSONEncoder().encode(value),
+           let text = String(data: data, encoding: .utf8) {
+            return text
+        }
+        return "\"\""
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        loginSheetVisible = false
+        loginSheetDismissed = true
     }
 
     private func makeFieldLabel(_ text: String) -> UILabel {
@@ -854,6 +1028,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         defaults.set(Self.defaultReminderHour, forKey: "reminder_hour")
         defaults.set(Self.defaultReminderMinute, forKey: "reminder_minute")
         defaults.set(0, forKey: "reminder_repeat")
+        defaults.set(0, forKey: "reminder_weekly_goal")
     }
 
     // MARK: - Statistics
@@ -964,6 +1139,14 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             guard let self, let stats = result as? [String: Any] else { return }
             let today = stats["today"] as? [String: Any] ?? [:]
             let total = stats["total"] as? [String: Any] ?? [:]
+            let thisWeek = stats["thisWeek"] as? [String: Any] ?? [:]
+            let weekSessions = thisWeek["sessions"] as? Int ?? 0
+            if let weekKey = thisWeek["from"] as? String {
+                // Mirror the count so scheduleReminder can honour the goal
+                // without reading the WebView.
+                UserDefaults.standard.set(weekSessions, forKey: "week_sessions")
+                UserDefaults.standard.set(weekKey, forKey: "week_key")
+            }
             let answered = today["answers"] as? Int ?? 0
             let correct = today["correct"] as? Int ?? 0
             let percent = total["accuracy"] as? Int ?? 0
@@ -974,6 +1157,10 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
                 : "Dziś: \(answered) odpowiedzi, \(correct) poprawnych · Skuteczność: \(percent)%"
             if streak > 1 {
                 line += english ? " · Streak: \(streak) days" : " · Seria: \(streak) dni"
+            }
+            let goal = self.reminderWeeklyGoal
+            if goal > 0 {
+                line += " · \(self.label(57)): \(weekSessions)/\(goal)"
             }
             self.statsLabel.text = line
             self.statsLabel.isHidden = false
@@ -1013,8 +1200,11 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: Self.reminderIdentifiers)
         guard UserDefaults.standard.bool(forKey: "reminder") else { return }
-        if !fromTomorrow,
-           UserDefaults.standard.string(forKey: "last_session_date") == Self.dateKey() {
+        let now = Date()
+        let goal = reminderWeeklyGoal
+        let goalMet = goal > 0 && weekSessionsThisWeek >= goal
+        if !fromTomorrow, !goalMet,
+           UserDefaults.standard.string(forKey: "last_session_date") == Self.dateKey(now) {
             return
         }
 
@@ -1026,14 +1216,22 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             : "Otwórz instaling-bot i rozpocznij sesję. Przypomnienie wyłączysz w aplikacji."
         content.sound = .default
 
-        let calendar = Calendar.current
-        var fireDate = calendar.date(
-            bySettingHour: reminderHour, minute: reminderMinute, second: 0, of: Date()
-        ) ?? Date()
-        if fromTomorrow || fireDate <= Date() {
-            fireDate = calendar.date(byAdding: .day, value: 1, to: fireDate) ?? fireDate
+        // A met weekly goal silences the rest of the week: the next reminder
+        // starts on Monday. Otherwise keep the daily/repeat schedule.
+        var fireDate: Date
+        if goalMet {
+            fireDate = Self.nextMondayDate(hour: reminderHour, minute: reminderMinute, from: now)
+        } else {
+            let calendar = Calendar.current
+            fireDate = calendar.date(
+                bySettingHour: reminderHour, minute: reminderMinute, second: 0, of: now
+            ) ?? now
+            if fromTomorrow || fireDate <= now {
+                fireDate = calendar.date(byAdding: .day, value: 1, to: fireDate) ?? fireDate
+            }
         }
 
+        let calendar = Calendar.current
         let repeatMinutes = reminderRepeat
         let step = repeatMinutes > 0 ? repeatMinutes * 60 : 24 * 60 * 60
 
@@ -1049,6 +1247,57 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             )
             center.add(request, withCompletionHandler: nil)
             fireDate = calendar.date(byAdding: .second, value: step, to: fireDate) ?? fireDate
+        }
+    }
+
+    /// Sessions recorded since Monday, mirrored from the engine.
+    private var weekSessionsThisWeek: Int {
+        guard UserDefaults.standard.string(forKey: "week_key") == Self.weekKey() else { return 0 }
+        return max(0, UserDefaults.standard.integer(forKey: "week_sessions"))
+    }
+
+    /// Days since Monday (ISO week): Monday = 0 … Sunday = 6.
+    private static func daysSinceMonday(_ date: Date = Date()) -> Int {
+        let weekday = Calendar.current.component(.weekday, from: date) // Sunday = 1 … Saturday = 7
+        return (weekday + 5) % 7
+    }
+
+    /// Monday of the current week as a yyyy-MM-dd key.
+    private static func weekKey(_ date: Date = Date()) -> String {
+        let calendar = Calendar.current
+        let monday = calendar.date(
+            byAdding: .day, value: -daysSinceMonday(date), to: calendar.startOfDay(for: date)
+        ) ?? date
+        return dateKey(monday)
+    }
+
+    /// Next Monday at the reminder time (today counts as next week).
+    private static func nextMondayDate(hour: Int, minute: Int, from now: Date = Date()) -> Date {
+        let calendar = Calendar.current
+        let since = daysSinceMonday(now)
+        let until = since == 0 ? 7 : 7 - since
+        let day = calendar.date(byAdding: .day, value: until, to: calendar.startOfDay(for: now)) ?? now
+        return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
+    }
+
+    /// Mirrors the engine's Monday-start weekly count into UserDefaults so the
+    /// reminder scheduler can honour the goal without reading the WebView.
+    private func syncWeekProgress(completion: (() -> Void)? = nil) {
+        guard let webView else {
+            completion?()
+            return
+        }
+        webView.evaluateJavaScript(
+            "(function(){try{var s=window.__instalingBotEngine&&window.__instalingBotEngine.getStats();"
+                + "return s?s.thisWeek:null;}catch(e){return null;}})()"
+        ) { result, _ in
+            if let week = result as? [String: Any],
+               let sessions = week["sessions"] as? Int,
+               let from = week["from"] as? String {
+                UserDefaults.standard.set(sessions, forKey: "week_sessions")
+                UserDefaults.standard.set(from, forKey: "week_key")
+            }
+            completion?()
         }
     }
 

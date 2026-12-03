@@ -5,8 +5,16 @@ All notable changes to this fork are documented here.
 ## [Unreleased]
 
 ### Added
+- **Weekly session goal.** Desktop, Android and iOS gain a configurable "weekly session goal" (`reminder.weekly_goal` / `reminder_weekly_goal`, default `0` = off). Sessions are counted from Monday to Sunday; once the goal is reached, reminders stay quiet until the next Monday. The UI shows the current progress (for example "3/3 this week").
+- **Native iOS login sheet.** The login form is the website's own inputs, so iOS showed its system form bar (chevrons + Done) there. The IPA now detects the login page and offers the same classic Email/login and Password fields — with the clean beveled **Gotowe** accessory used by the settings — and submits them into the web form.
 - **Ko-fi support in the mobile shells.** The Android APK and the iOS IPA now show a **☕** button in the title bar, and the userscript panel has a second footer link (**☕ Wesprzyj projekt na Ko-fi** / **☕ Support on Ko-fi**) below the GitHub link. All three open `https://ko-fi.com/bmonekkk` in the browser, matching the desktop tray/settings entry. The label follows the PL/EN switch.
 - **Republished under v4.3.3.** The rebuilt APK, IPA and userscript replace the previous assets on the existing `v4.3.3` release (no new release). The userscript revision is `4.3.3.1` so script managers see a newer version and auto-update; the app versions stay `4.3.3`.
+
+### Changed
+- **Userscript reminders removed.** The in-page reminder banner and its settings (enabled, time, repeat) are gone from the userscript; they only worked while the tab was open. Reminders now live in the desktop app, Android and iOS.
+
+### Fixed
+- **Mobile no longer reports a session as done on the pre-session page.** A "get ready"/intro page can contain finish-like words (for example "Wyniki") while still showing **Kontynuuj**. The mobile engine now clicks that continue/start control instead of finishing early, matching the desktop behaviour.
 
 ## [4.3.3] - 2026-10-31
 

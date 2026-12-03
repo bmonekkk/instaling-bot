@@ -14,6 +14,9 @@ const {
     saveStats,
     recordSession,
     cutoffKey,
+    startOfWeek,
+    weekRange,
+    weekSessions,
     summarize,
     summarizeAll
 } = require('../src/stats.js');
@@ -128,4 +131,25 @@ test('summarizeAll returns every period', () => {
     const result = summarizeAll({version: 1, days: {}}, new Date(2026, 0, 15));
     assert.deepEqual(Object.keys(result.periods), ['week', 'month', 'year', 'all']);
     assert.ok(result.updatedAt);
+});
+
+test('weekSessions counts Monday to today and ignores the previous week', () => {
+    // Thursday 2026-10-29; the Monday of that week is 2026-10-26.
+    const now = new Date(2026, 9, 29, 12, 0);
+    const stats = {
+        version: 1,
+        days: {
+            '2026-10-26': {sessions: 1},
+            '2026-10-25': {sessions: 2}, // Sunday of the previous week
+            '2026-10-28': {sessions: 2}
+        }
+    };
+    assert.equal(weekSessions(stats, now), 3);
+    assert.deepEqual(weekRange(now), {from: '2026-10-26', to: '2026-10-29'});
+    // Sunday still belongs to the week that started on Monday.
+    assert.equal(
+        weekSessions(stats, new Date(2026, 10, 1, 9, 0)),
+        3
+    );
+    assert.equal(weekSessions({version: 1, days: {}}, now), 0);
 });

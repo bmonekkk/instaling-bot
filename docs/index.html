@@ -267,6 +267,22 @@
         </section>
 
         <section class="panel highlight">
+            <h2>W przygotowaniu: tygodniowy cel sesji i czyste logowanie na iOS</h2>
+            <div class="grid">
+                <ul>
+                    <li><strong>Tygodniowy cel sesji</strong> (desktop, Android, iOS). Ustaw, ile sesji potrzebujesz w tygodniu licząc od poniedziałku; po osiągnięciu celu przypomnienia milkną do następnego poniedziałku. Domyślnie wyłączony (`0`).</li>
+                    <li><strong>Postęp w aplikacji.</strong> Panel ustawień i pasek statystyk pokazują np. „Tygodniowy cel sesji: 3/3”.</li>
+                    <li><strong>Natywne logowanie na iOS.</strong> Strona logowania to formularz www, więc iOS pokazywał tam systemowy pasek z chevronami i „Done”. Aplikacja wykrywa logowanie i otwiera klasyczne pola <strong>Email / login</strong> i <strong>Hasło</strong> z czystym przyciskiem <strong>Gotowe</strong>.</li>
+                </ul>
+                <ul>
+                    <li><strong>Userscript bez przypomnień.</strong> Banner i ustawienia przypomnień zniknęły — działały tylko przy otwartej karcie. Przypomnienia i cel tygodnia zostają na desktopie, Androidzie i iOS.</li>
+                    <li><strong>Poprawka startu sesji na telefonie.</strong> Strona „przygotuj się” z przyciskiem <strong>Kontynuuj</strong> nie jest już mylona z końcem sesji — bot klika dalej, jak desktop.</li>
+                    <li><strong>Bez zmian w 4.3.3.</strong> Powiadomienia macOS, hasło w pęku kluczy i wszystko wcześniejsze działają jak dotąd.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="panel highlight">
             <h2>Nowość w 4.3.3: powiadomienia działają też na macOS</h2>
             <div class="grid">
                 <ul>
@@ -386,9 +402,9 @@
 
         <section class="panel" id="mobile">
             <h2>Instalacja na telefonie — krok po kroku</h2>
-            <p><strong>Android:</strong> pobierz <strong>APK</strong>, otwórz go i zezwól na instalację z tego źródła. Zaloguj się na <code>instaling.pl</code> w aplikacji, wejdź na stronę instaling.pl i naciśnij <strong>Start</strong>. Deep linki <code>instalingbot://start</code> i <code>instalingbot://stop</code> działają z Taskerem i MacroDroidem. Sesję ustawisz w aplikacji (przycisk <strong>⚙</strong>): poprawność odpowiedzi, czasy pisania, godzinę przypomnienia i jego powtarzanie. W pasku tytułu jest też przycisk <strong>☕</strong>, który otwiera stronę wsparcia na Ko-fi.</p>
-            <p><strong>iPhone / iPad (Safari):</strong> zainstaluj darmowe <strong>Userscripts</strong> z App Store, włącz rozszerzenie w Safari, zaimportuj <code>instaling-bot.user.js</code> i otwórz stronę instaling.pl. Ustawienia (poprawność, czasy pisania, autostart, przypomnienie) znajdziesz w panelu bota — kliknij logo 🤖 w prawym dolnym rogu. Gdy dzisiejsza sesja nie jest zrobiona, panel pokazuje na stronie dyskretny banner. Na dole panelu są dwa linki: <strong>GitHub / aktualizacje</strong> i <strong>☕ Wesprzyj projekt na Ko-fi</strong>.</p>
-            <p><strong>iPhone / iPad (aplikacja):</strong> podpisz plik <code>.ipa</code> własnym Apple ID w SideStore/AltStore; darmowe konto wymaga odświeżania co 7 dni. Aplikacja ma natywne przypomnienia (z powtarzaniem), panel ustawień ze statystykami i przycisk <strong>☕</strong> (wsparcie na Ko-fi) w pasku tytułu.</p>
+            <p><strong>Android:</strong> pobierz <strong>APK</strong>, otwórz go i zezwól na instalację z tego źródła. Zaloguj się na <code>instaling.pl</code> w aplikacji, wejdź na stronę instaling.pl i naciśnij <strong>Start</strong>. Deep linki <code>instalingbot://start</code> i <code>instalingbot://stop</code> działają z Taskerem i MacroDroidem. Sesję ustawisz w aplikacji (przycisk <strong>⚙</strong>): poprawność odpowiedzi, czasy pisania, godzinę i powtarzanie przypomnienia oraz <strong>tygodniowy cel sesji</strong> (0 = wyłączony). W pasku tytułu jest też przycisk <strong>☕</strong>, który otwiera stronę wsparcia na Ko-fi.</p>
+            <p><strong>iPhone / iPad (Safari):</strong> zainstaluj darmowe <strong>Userscripts</strong> z App Store, włącz rozszerzenie w Safari, zaimportuj <code>instaling-bot.user.js</code> i otwórz stronę instaling.pl. Ustawienia (poprawność, czasy pisania, autostart) znajdziesz w panelu bota — kliknij logo 🤖 w prawym dolnym rogu. Userscript nie ma przypomnień (działają tylko przy otwartej karcie) — te są w aplikacjach. Na dole panelu są dwa linki: <strong>GitHub / aktualizacje</strong> i <strong>☕ Wesprzyj projekt na Ko-fi</strong>.</p>
+            <p><strong>iPhone / iPad (aplikacja):</strong> podpisz plik <code>.ipa</code> własnym Apple ID w SideStore/AltStore; darmowe konto wymaga odświeżania co 7 dni. Aplikacja ma natywne przypomnienia (z powtarzaniem), tygodniowy cel sesji, panel ustawień ze statystykami, przycisk <strong>☕</strong> (wsparcie na Ko-fi) w pasku tytułu oraz natywne logowanie z czystym przyciskiem <strong>Gotowe</strong>.</p>
             <p><strong>Android bez APK:</strong> Chrome nie obsługuje userscriptów — użyj Firefoksa z Tampermonkey/Violentmonkey i tego samego pliku <code>.user.js</code>.</p>
             <p class="note"><strong>APK i IPA są niepodpisane przez store.</strong> Nie ma ich w Play Store ani App Store. Sesja mobilna działa tylko przy otwartej aplikacji lub karcie — telefon może wstrzymać WebView w tle. Aplikacje nie zapisują hasła; korzystają z normalnej, trwałej sesji strony (ciasteczka). <a href="https://github.com/bmonekkk/instaling-bot/releases">Wszystkie wydania</a>.</p>
         </section>
@@ -460,7 +476,8 @@
                 <li><strong>APK się nie instaluje</strong> - zezwól na instalację z nieznanych źródeł. Plik jest podpisany kluczem deweloperskim, nie przez Play Store.</li>
                 <li><strong>Sesja mobilna staje po zablokowaniu telefonu</strong> - to normalne; system może wstrzymać WebView w tle. Sesja nie ma trybu działającego po zamknięciu aplikacji — zostaw aplikację albo kartę na pierwszym planie.</li>
                 <li><strong>IPA nie instaluje się</strong> - plik jest niepodpisany; podpisz go własnym Apple ID w SideStore/AltStore. Darmowe konto wymaga odświeżenia po 7 dniach.</li>
-                <li><strong>Gdzie są ustawienia na telefonie?</strong> - w aplikacji Android/iOS naciśnij przycisk <strong>⚙</strong>, żeby zmienić poprawność odpowiedzi, czasy pisania, godzinę przypomnienia i jego powtarzanie. W userscripcie kliknij logo 🤖 i rozwiń <strong>Ustawienia</strong>. Wartości zapisują się same.</li>
+                <li><strong>Gdzie są ustawienia na telefonie?</strong> - w aplikacji Android/iOS naciśnij przycisk <strong>⚙</strong>, żeby zmienić poprawność odpowiedzi, czasy pisania, godzinę i powtarzanie przypomnienia oraz <strong>tygodniowy cel sesji</strong>. W userscripcie kliknij logo 🤖 i rozwiń <strong>Ustawienia</strong>. Wartości zapisują się same. Userscript nie ma przypomnień — te są w aplikacjach.</li>
+                <li><strong>iOS: brzydki pasek przy logowaniu</strong> - strona logowania to formularz www, więc iOS pokazywał swój systemowy pasek. Aplikacja otwiera <strong>natywny arkusz</strong> z polami Email/login i Hasło oraz czystym przyciskiem <strong>Gotowe</strong>; dane trafiają do formularza strony.</li>
                 <li><strong>Strona zmieniła układ</strong> - włącz <code>"debug": true</code> i sprawdź pliki w <code>pages/</code> oraz <code>screenshots/</code>.</li>
                 <li><strong>Chcesz szybciej / wolniej</strong> - zmień wartości w sekcji <code>delays</code> w <code>Config.json</code> lub w panelu humanizacji.</li>
                 <li><strong>Duże zużycie RAM w tle</strong> - włącz tryb zasobnika; zamknięcie okna niszczy renderer i zostaje lekki proces główny (ok. 50 MB, poniżej 100 MB także po zamknięciu wcześniej otwartego okna).</li>

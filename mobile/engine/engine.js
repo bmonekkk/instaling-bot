@@ -260,6 +260,24 @@ function todayKey(date = new Date()) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Monday of the week containing `date` (ISO weeks start on Monday). */
+function weekStartKey(date = new Date()) {
+    const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return todayKey(monday);
+}
+
+/** Sessions recorded since Monday of the current week (weekly-goal helper). */
+function weekSessions(stats, now = new Date()) {
+    const from = weekStartKey(now);
+    let sessions = 0;
+    for (const [key, day] of Object.entries(stats ?? {})) {
+        if (key < from) continue;
+        sessions += asCount(day?.sessions);
+    }
+    return sessions;
+}
+
 function createEngine({
     storage = createStorageAdapter(globalThis.localStorage),
     onEvent = () => {},
@@ -617,11 +635,33 @@ function createEngine({
         await advanceNext();
     }
 
+    /**
+     * True when the page offers a start/continue control the bot should click
+     * rather than reporting the session as finished.
+     */
+    async function hasSessionControl() {
+        if (await dom.find(SELECTORS.continueSession, 150, shouldContinue)) return true;
+        if (await dom.findByText(TEXT.continue, 150, shouldContinue)) return true;
+        // Before the first answer, the pre-session "get ready" page shows the
+        // start button; treat it as actionable so the bot clicks through.
+        if (state.answers === 0) {
+            if (await dom.find(SELECTORS.startSession, 150, shouldContinue)) return true;
+            if (await dom.findByText(TEXT.start, 150, shouldContinue)) return true;
+        }
+        return false;
+    }
+
     async function isFinished() {
         const body = dom.bodyText();
         if (!FINISHED_PATTERN.test(body)) return false;
         const form = await dom.find(SELECTORS.answer.concat(SELECTORS.newWordForm), 300, shouldContinue);
-        return !form;
+        if (form) return false;
+        // A pre-session / "get ready" page can contain finish-like words (for
+        // example "wyniki" in a summary) while still offering a continue/start
+        // control. Only report finished once that control is gone, so the bot
+        // clicks "continue" instead of stopping early.
+        if (await hasSessionControl()) return false;
+        return true;
     }
 
     function finalize(reason) {
@@ -783,7 +823,12 @@ function createEngine({
                 all: summarizePeriod(stats, 'all', now)
             },
             savedWords: words.length,
-            streak: computeStreak(stats, now)
+            streak: computeStreak(stats, now),
+            thisWeek: {
+                from: weekStartKey(now),
+                to: todayKey(now),
+                sessions: weekSessions(stats, now)
+            }
         };
     }
 
@@ -811,5 +856,7 @@ module.exports = {
     createStorageAdapter,
     sanitizeConfig,
     summarizePeriod,
-    todayKey
+    todayKey,
+    weekSessions,
+    weekStartKey
 };

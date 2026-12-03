@@ -20,6 +20,7 @@ const STATE_FILE = 'reminder-state.json';
 const DEFAULT_TIME = '17:00';
 const DEFAULT_REPEAT_MINUTES = 0;
 const MAX_REPEAT_MINUTES = 24 * 60;
+const MAX_WEEKLY_GOAL = 99;
 
 function statePath(root = ROOT) {
     return path.join(root, STATE_FILE);
@@ -48,6 +49,17 @@ function repeatMinutes(reminder = {}) {
     const parsed = Number(reminder?.repeat_minutes);
     if (!Number.isFinite(parsed) || parsed <= 0) return 0;
     return Math.min(MAX_REPEAT_MINUTES, Math.round(parsed));
+}
+
+/**
+ * Weekly session target. 0 (the default) disables the goal, so reminders keep
+ * behaving the daily way. Once N sessions are done in the current Monday–Sunday
+ * week, reminders stay quiet until the following Monday.
+ */
+function weeklyGoal(reminder = {}) {
+    const parsed = Number(reminder?.weekly_goal);
+    if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+    return Math.min(MAX_WEEKLY_GOAL, Math.round(parsed));
 }
 
 async function loadState(root = ROOT) {
@@ -80,9 +92,14 @@ async function markNotified(now = new Date(), root = ROOT) {
     return saveState(state, root);
 }
 
-function isReminderDue(config, state, now = new Date()) {
+function isReminderDue(config, state, now = new Date(), weekSessions = 0) {
     const reminder = config?.reminder ?? {};
     if (reminder.enabled === false) return false;
+
+    // The optional weekly goal wins: once enough sessions are done this week,
+    // nothing is sent until the next Monday even if today has no session yet.
+    const goal = weeklyGoal(reminder);
+    if (goal > 0 && Number(weekSessions) >= goal) return false;
 
     const time = parseTime(reminder.time ?? DEFAULT_TIME);
     if (!time) return false;
@@ -171,10 +188,12 @@ module.exports = {
     DEFAULT_TIME,
     DEFAULT_REPEAT_MINUTES,
     MAX_REPEAT_MINUTES,
+    MAX_WEEKLY_GOAL,
     statePath,
     dateKey,
     parseTime,
     repeatMinutes,
+    weeklyGoal,
     isReminderDue,
     loadState,
     saveState,

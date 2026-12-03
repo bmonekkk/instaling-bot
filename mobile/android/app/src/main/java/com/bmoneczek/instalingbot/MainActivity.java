@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
                     "Pauza przed pisaniem min (ms)", "Pauza przed pisaniem max (ms)",
                     "Pauza po b\u0142\u0119dzie min (ms)", "Pauza po b\u0142\u0119dzie max (ms)",
                     "Pauza po poprawnej min (ms)", "Pauza po poprawnej max (ms)",
-                    "Wesprzyj na Ko-fi"},
+                    "Wesprzyj na Ko-fi", "Tygodniowy cel sesji"},
             // en
             {"Start", "Stop", "Ready", "Starting...", "Working...", "Stopping...",
                     "Session finished", "Error", "Stopped", "Daily reminder",
@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
                     "Min pause before typing (ms)", "Max pause before typing (ms)",
                     "Min pause after a mistake (ms)", "Max pause after a mistake (ms)",
                     "Min pause after a correct answer (ms)", "Max pause after a correct answer (ms)",
-                    "Support on Ko-fi"}
+                    "Support on Ko-fi", "Weekly session goal"}
     };
     // Label indexes beyond the original block, appended so the older indices stay put.
     private static final int L_NAV_MIN = 33;
@@ -173,6 +173,7 @@ public class MainActivity extends Activity {
     private static final int L_REVIEW_CORRECT_MIN = 57;
     private static final int L_REVIEW_CORRECT_MAX = 58;
     private static final int L_KOFI = 59;
+    private static final int L_WEEKLY_GOAL = 60;
     // Repeat choices in minutes, matching the desktop select.
     private static final int[] REPEAT_MINUTES = {0, 15, 30, 60, 120, 180};
 
@@ -684,6 +685,10 @@ public class MainActivity extends Activity {
         content.addView(fieldLabel(label(15)));
         content.addView(repeat);
 
+        final EditText weeklyGoal = numberField(prefs.getInt("reminder_weekly_goal", 0));
+        content.addView(fieldLabel(label(L_WEEKLY_GOAL)));
+        content.addView(weeklyGoal);
+
         ScrollView scroll = new ScrollView(this);
         scroll.addView(content);
 
@@ -693,7 +698,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton(label(16), (dialog, which) -> saveSettings(
                         validity, thinkMin, thinkMax, reviewMin, reviewMax,
                         reviewCorrectMin, reviewCorrectMax, typeMin, typeMax,
-                        typoChance, pauseChance, time, repeat.getSelectedItemPosition()))
+                        typoChance, pauseChance, weeklyGoal, time, repeat.getSelectedItemPosition()))
                 .setNeutralButton(label(L_RESET), (dialog, which) -> resetToDefaults())
                 .setNegativeButton(label(17), null)
                 .show();
@@ -720,9 +725,11 @@ public class MainActivity extends Activity {
                 .putInt("reminder_hour", DEFAULT_REMINDER_HOUR)
                 .putInt("reminder_minute", DEFAULT_REMINDER_MINUTE)
                 .putInt("reminder_repeat", 0)
+                .putInt("reminder_weekly_goal", 0)
                 .apply();
         applyConfigToEngine();
         if (prefs.getBoolean("reminder", false)) scheduleReminder();
+        refreshStats();
         Toast.makeText(this, label(L_RESET_DONE), Toast.LENGTH_SHORT).show();
     }
 
@@ -798,7 +805,8 @@ public class MainActivity extends Activity {
                               EditText reviewMin, EditText reviewMax,
                               EditText reviewCorrectMin, EditText reviewCorrectMax,
                               EditText typeMin, EditText typeMax,
-                              EditText typoChance, EditText pauseChance, int[] time, int repeatIndex) {
+                              EditText typoChance, EditText pauseChance, EditText weeklyGoal,
+                              int[] time, int repeatIndex) {
         int percent = clamp(parseInt(validity.getText().toString(), 80), 0, 100);
         int thinkMinValue = clamp(parseInt(thinkMin.getText().toString(), 1500), 0, 120000);
         int thinkMaxValue = clamp(parseInt(thinkMax.getText().toString(), 4000), 0, 120000);
@@ -817,6 +825,7 @@ public class MainActivity extends Activity {
         }
         if (tMax < tMin) tMax = tMin;
         int repeat = REPEAT_MINUTES[clamp(repeatIndex, 0, REPEAT_MINUTES.length - 1)];
+        int weekly = clamp(parseInt(weeklyGoal.getText().toString(), 0), 0, 99);
         prefs.edit()
                 .putFloat("valid_chance", percent / 100f)
                 .putInt("think_min", thinkMinValue)
@@ -832,9 +841,11 @@ public class MainActivity extends Activity {
                 .putInt("reminder_hour", time[0])
                 .putInt("reminder_minute", time[1])
                 .putInt("reminder_repeat", repeat)
+                .putInt("reminder_weekly_goal", weekly)
                 .apply();
         applyConfigToEngine();
         if (prefs.getBoolean("reminder", false)) scheduleReminder();
+        refreshStats();
         Toast.makeText(this, label(19), Toast.LENGTH_SHORT).show();
     }
 
@@ -883,16 +894,30 @@ public class MainActivity extends Activity {
                         JSONObject stats = new JSONObject(value);
                         JSONObject today = stats.optJSONObject("today");
                         JSONObject total = stats.optJSONObject("total");
+                        JSONObject thisWeek = stats.optJSONObject("thisWeek");
                         int answered = today == null ? 0 : today.optInt("answers", 0);
                         int ok = today == null ? 0 : today.optInt("correct", 0);
                         int percent = total == null ? 0 : total.optInt("accuracy", 0);
                         int streak = stats.optInt("streak", 0);
+                        int weekSessions = thisWeek == null ? 0 : thisWeek.optInt("sessions", 0);
+                        String weekKey = thisWeek == null ? "" : thisWeek.optString("from", "");
+                        // Mirror the weekly count for ReminderReceiver, which
+                        // cannot read the WebView's engine storage itself.
+                        prefs.edit()
+                                .putInt("week_sessions", weekSessions)
+                                .putString("week_key", weekKey)
+                                .apply();
                         boolean english = "en".equals(language);
                         StringBuilder line = new StringBuilder(english
                                 ? "Today: " + answered + " answers, " + ok + " correct · Accuracy: " + percent + "%"
                                 : "Dziś: " + answered + " odpowiedzi, " + ok + " poprawnych · Skuteczność: " + percent + "%");
                         if (streak > 1) {
                             line.append(english ? " · Streak: " + streak + " days" : " · Seria: " + streak + " dni");
+                        }
+                        int weeklyGoal = prefs.getInt("reminder_weekly_goal", 0);
+                        if (weeklyGoal > 0) {
+                            line.append(" · ").append(label(L_WEEKLY_GOAL)).append(": ")
+                                    .append(weekSessions).append('/').append(weeklyGoal);
                         }
                         statsView.setText(line.toString());
                         statsView.setVisibility(View.VISIBLE);
@@ -1127,6 +1152,14 @@ public class MainActivity extends Activity {
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH) + 1,
                 calendar.get(Calendar.DAY_OF_MONTH));
+    }
+
+    /** Monday of the week containing `calendar` (ISO weeks start on Monday). */
+    static String weekKey(Calendar calendar) {
+        Calendar monday = (Calendar) calendar.clone();
+        int offset = (monday.get(Calendar.DAY_OF_WEEK) + 5) % 7; // Monday = 0 … Sunday = 6
+        monday.add(Calendar.DAY_OF_MONTH, -offset);
+        return dateKey(monday);
     }
 
     @Override

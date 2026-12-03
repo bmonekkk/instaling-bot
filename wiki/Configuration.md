@@ -49,6 +49,7 @@ edytowania. Ustawienia i zapamiętane słówka trzymają w pamięci WebView (And
 | `reminder.enabled` | włącza przypomnienie |
 | `reminder.time` | godzina `HH:MM`, domyślnie `17:00` |
 | `reminder.repeat_minutes` | powtarzanie co N minut, `0` = raz dziennie |
+| `reminder.weekly_goal` | tygodniowy cel sesji (poniedziałek–niedziela), `0` = wyłączony. Po osiągnięciu celu przypomnienia milkną do następnego poniedziałku |
 | `background.run_in_tray` | zamykanie okna chowa aplikację do zasobnika |
 | `background.start_at_login` | uruchamianie przy logowaniu systemu |
 | `notifications.session_finished` | powiadomienie o końcu sesji, gdy okno jest ukryte lub zminimalizowane (`true` domyślnie). Na macOS niepodpisany build wysyła je awaryjną ścieżką `osascript` |

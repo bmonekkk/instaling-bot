@@ -164,7 +164,7 @@ Górny pasek ma przełącznik **PL/EN**, przycisk statystyk 📊, przypomnienie 
 
 **Statystyki:** dotknij 📊, aby zobaczyć panel z zakładkami tydzień / miesiąc / rok / wszystko — sesje, odpowiedzi, poprawne i błędne, skuteczność, nowe słówka, łączny czas i aktywne dni. Liczby pochodzą z tego samego modelu co desktop.
 
-**Przypomnienie:** dotknij ⏰, aby włączyć codzienne powiadomienie o wybranej godzinie (domyślnie **17:00**). Częstotliwość wybierasz z listy — raz dziennie albo co 15/30/60/120/180 min — a przypomnienia przestają przychodzić, gdy dzisiejsza sesja jest już ukończona. Android 13+ poprosi o zgodę na powiadomienia. Przypomnienie przetrwa restart telefonu.
+**Przypomnienie:** dotknij ⏰, aby włączyć codzienne powiadomienie o wybranej godzinie (domyślnie **17:00**). Częstotliwość wybierasz z listy — raz dziennie albo co 15/30/60/120/180 min — a przypomnienia przestają przychodzić, gdy dzisiejsza sesja jest już ukończona. Ustaw też **tygodniowy cel sesji** (0 = wyłączony): liczone są sesje od poniedziałku, a po osiągnięciu celu przypomnienia milkną do następnego poniedziałku. Android 13+ poprosi o zgodę na powiadomienia. Przypomnienie przetrwa restart telefonu.
 
 **Automatyzacja:** aplikacja obsługuje deep linki `instalingbot://start` i `instalingbot://stop`. W Taskerze, MacroDroidzie lub innym automacie dodaj akcję „Otwórz URL/Intent”, aby uruchomić sesję np. po połączeniu z domowym Wi-Fi. Bot nadal potrzebuje otwartej aplikacji i zalogowanej sesji.
 
@@ -177,7 +177,7 @@ Chrome na iOS nie obsługuje rozszerzeń, ale Safari tak:
 3. Otwórz [instaling-bot.user.js](https://github.com/bmonekkk/instaling-bot/releases/latest/download/instaling-bot.user.js) w Safari i zaimportuj skrypt w Userscripts.
 4. Wejdź na `instaling.pl`, zaloguj się i dotknij pływającego przycisku 🤖.
 
-Panel userscriptu ma Start/Stop, PL/EN, licznik odpowiedzi, przełączany **panel statystyk** (zakładki tydzień / miesiąc / rok / wszystko) i **Przywróć domyślne**. Rozwiń **Ustawienia**, aby zmienić poprawność odpowiedzi, pauzę przed pisaniem (`think_min` / `think_max`), pauzę po błędzie lub nowym słówku (`review_min` / `review_max`), pauzę po poprawnej odpowiedzi (`review_correct_min` / `review_correct_max`), opóźnienia liter (`type_min` / `type_max`, `typo_chance`, `type_pause_chance`) oraz autostart — wartości zapisują się trwale w pamięci rozszerzenia. Panel ma `max-height` oparty na `100dvh`, więc nie wychodzi poza ekran Safari. Słowa również zapisują się między sesjami. Na dole panelu są dwa linki: **GitHub / aktualizacje** i **☕ Wesprzyj projekt na Ko-fi**. Userscript nie wysyła powiadomień przeglądarki: gdy otworzysz kartę po godzinie przypomnienia i dzisiejsza sesja nie jest ukończona, pokazuje mały baner na stronie. Skrypt aktualizuje się sam przez `@updateURL`.
+Panel userscriptu ma Start/Stop, PL/EN, licznik odpowiedzi, przełączany **panel statystyk** (zakładki tydzień / miesiąc / rok / wszystko) i **Przywróć domyślne**. Rozwiń **Ustawienia**, aby zmienić poprawność odpowiedzi, pauzę przed pisaniem (`think_min` / `think_max`), pauzę po błędzie lub nowym słówku (`review_min` / `review_max`), pauzę po poprawnej odpowiedzi (`review_correct_min` / `review_correct_max`), opóźnienia liter (`type_min` / `type_max`, `typo_chance`, `type_pause_chance`) oraz autostart — wartości zapisują się trwale w pamięci rozszerzenia. Panel ma `max-height` oparty na `100dvh`, więc nie wychodzi poza ekran Safari. Słowa również zapisują się między sesjami. Na dole panelu są dwa linki: **GitHub / aktualizacje** i **☕ Wesprzyj projekt na Ko-fi**. Userscript nie ma przypomnień — działają tylko przy otwartej karcie, więc zostają w aplikacjach desktop/Android/iOS. Skrypt aktualizuje się sam przez `@updateURL`.
 
 ### 🍏 iOS: IPA dla SideStore / AltStore
 
@@ -187,7 +187,7 @@ Dla osób, które wolą osobną aplikację:
 2. Zainstaluj [SideStore](https://sidestore.io/) lub AltStore i dodaj plik IPA.
 3. Zaloguj się na `instaling.pl` w aplikacji i naciśnij **Start**.
 
-IPA jest **niepodpisana** — podpisujesz ją własnym Apple ID. Darmowe konto wymaga odświeżania co **7 dni**; SideStore potrafi robić to automatycznie. Aplikacja ma to samo PL/EN, ustawienia sesji (poprawność, opóźnienia pisania i klikania, szybkość klikania przycisków, szanse na pauzę i literówkę), **listę częstotliwości przypomnienia** z godziną wyrównaną do lewej, **panel statystyk** (tydzień / miesiąc / rok / wszystko), **Przywróć domyślne**, przycisk aktualizacji i przycisk **☕** (wsparcie na Ko-fi).
+IPA jest **niepodpisana** — podpisujesz ją własnym Apple ID. Darmowe konto wymaga odświeżania co **7 dni**; SideStore potrafi robić to automatycznie. Aplikacja ma to samo PL/EN, ustawienia sesji (poprawność, opóźnienia pisania i klikania, szybkość klikania przycisków, szanse na pauzę i literówkę), **listę częstotliwości przypomnienia** z godziną wyrównaną do lewej, **tygodniowy cel sesji**, **panel statystyk** (tydzień / miesiąc / rok / wszystko), **Przywróć domyślne**, przycisk aktualizacji i przycisk **☕** (wsparcie na Ko-fi). Strona logowania otwiera natywny arkusz z polami Email/login i Hasło oraz czystym przyciskiem **Gotowe**, a dane trafiają do formularza www.
 
 **Skróty (Shortcuts):** aplikacja przyjmuje `instalingbot://start` i `instalingbot://stop`, więc możesz uruchomić sesję z automatyzacji iOS. Sesja działa tylko, gdy aplikacja jest na pierwszym planie.
 
@@ -417,6 +417,14 @@ APK release buduje `./gradlew :app:assembleRelease`; bez sekretów `ANDROID_KEYS
 
 
 ## 📦 Ostatnie zmiany
+
+### W przygotowaniu — tygodniowy cel sesji
+
+- 🎯 **Tygodniowy cel sesji** na desktopie, Androidzie i iOS. Ustawiasz, ile sesji potrzebujesz w tygodniu (poniedziałek–niedziela); po osiągnięciu celu przypomnienia milkną do poniedziałku. `0` wyłącza cel.
+- 📊 **Postęp w interfejsie.** Panel ustawień i pasek statystyk pokazują np. „3/3 w tym tygodniu”.
+- 🍏 **Natywne logowanie na iOS.** Strona logowania to formularz www, więc iOS pokazywał tam systemowy pasek z Chevronami i „Done”. Aplikacja wykrywa logowanie i pokazuje klasyczne pola Email/login + Hasło z czystym przyciskiem **Gotowe** jak w ustawieniach.
+- 🌐 **Userscript bez przypomnień.** Banner i ustawienia przypomnień zniknęły z userscriptu — i tak działały tylko przy otwartej karcie. Przypomnienia zostają na desktopie, Androidzie i iOS.
+- 📱 **Poprawka startu sesji na telefonie.** Strona „przygotuj się” z przyciskiem **Kontynuuj** nie jest już mylona z końcem sesji — bot klika dalej, tak jak desktop.
 
 ### 4.3.3 — 2026-10-31
 

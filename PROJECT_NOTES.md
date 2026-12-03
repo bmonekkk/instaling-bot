@@ -274,6 +274,9 @@ The mobile engine is **tick-based**, not a long `while` loop: instaling.pl perfo
 25. **Mobile assets are generated** — `mobile/android/app/src/main/assets/core.js` and `mobile/ios/InstalingBot/Resources/core.js` are gitignored build outputs. Run `npm run build:mobile` before Gradle/XcodeGen; CI does this in every mobile job.
 26. **Unsigned builds** — Android falls back to the debug key when `ANDROID_KEYSTORE_*` is missing, and iOS is built with `CODE_SIGNING_ALLOWED=NO`. Do not add store signing assumptions without testing SideStore/AltStore.
 27. **External links stay external** — the Ko-fi buttons/links (desktop tray + settings, APK/IPA title bar, userscript footer) and the update button must open the system browser, never navigate the WebView or the Electron window. On Android keep `openExternally()`, on iOS `UIApplication.shared.open`, and on desktop `openExternalUrl()`; the userscript uses a normal `target="_blank"` anchor.
+28. **Weekly goal is Monday-based** — `weekSessions()` / `weekKey()` must keep Monday as day 0 (`(weekday + 5) % 7` for `Calendar`, `(getDay() + 6) % 7` for `Date`). The shells compare the stored `week_key` with the current week before trusting `week_sessions`, so a stale count from last week never silences reminders.
+29. **`isFinished()` must not fire on actionable pages** — keep the `hasSessionControl()` guard. Without it a pre-session page containing "Wyniki"/"results" ends the run with zero answers; the desktop never had this bug because it always clicks the start/continue control first.
+30. **The iOS login sheet is a bridge, not a second login** — it must fill the website's `#log_email`/`#log_password` inputs via the native value setter and click the site's submit button. Never store or send the credentials anywhere else.
 
 ## Config cheat sheet
 
@@ -483,6 +486,14 @@ Then connect Puppeteer/Chrome DevTools to `http://127.0.0.1:9333`. Set `INSTALIN
 - Bundled Chrome for Testing and a manifest consumed by the engine.
 - Windows NSIS installer and macOS PKG builds for arm64/x64 via GitHub Actions.
 - Shared engine/config/words with the CLI, including graceful stop and IPC events.
+
+## What changed (unreleased)
+
+- **Weekly session goal.** `reminder.weekly_goal` (desktop) / `reminder_weekly_goal` (Android prefs, iOS UserDefaults), default `0` = off, clamped to 0–99. `src/stats.js` gained `startOfWeek()` / `weekRange()` / `weekSessions()` (Monday-start, `dateKey`-based) and the mobile engine exposes `getStats().thisWeek = {from, to, sessions}`. `src/reminder.js` gained `weeklyGoal()` and `isReminderDue(config, state, now, weekSessions)`; `desktop/main.js` `checkReminder()` passes `weekSessions(stats)`. Android mirrors the count into `week_key`/`week_sessions` prefs from `refreshStats()` and `ReminderReceiver` skips once the goal is met; iOS mirrors it in `refreshStats()` / `syncWeekProgress()` and `scheduleReminder()` jumps to the next Monday when the goal is met. The desktop settings, the Android stats line and the iOS stats line show `X/Y`.
+- **Userscript reminders removed.** The banner element/styles, `maybeShowBanner()`, `readReminder()`, the `reminder`/`repeat` settings fieldset and the `settings.reminder*`/`repeat.*`/`reminder.banner*` i18n keys are gone. The userscript keeps stats/autostart only.
+- **Mobile session-start fix.** `mobile/engine/engine.js` `isFinished()` now calls `hasSessionControl()` first: while the page still has a visible continue control (or, before the first answer, a start control) it is not "finished". Prevents a "get ready" page containing words like "Wyniki" from ending the run early.
+- **iOS native login sheet.** `MainViewController.detectLoginPage()` checks `#log_email` after every `didFinish`, and `presentLoginSheet()` shows classic Email/login + Password fields using `makeDoneAccessory()` (shared with the settings fields). `submitLogin()` sets the inputs through the native value setter and clicks the form's submit button. Presentation is guarded by `loginSheetVisible`/`loginSheetDismissed` and `UIAdaptivePresentationControllerDelegate`.
+- **Ko-fi entry points** (see the previous section): desktop tray/settings, APK/IPA title bar, userscript footer.
 
 ## What changed in 4.3.3
 

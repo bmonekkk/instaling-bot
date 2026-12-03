@@ -15,10 +15,8 @@ const ICON = typeof __ICON__ === 'string' ? __ICON__ : '';
 const RELEASES_URL = 'https://github.com/bmonekkk/instaling-bot/releases/latest';
 const KOFI_URL = 'https://ko-fi.com/bmonekkk';
 
-const REMINDER_KEY = 'reminder';
-const DEFAULT_REMINDER = {enabled: true, time: '17:00', repeat_minutes: 0};
-// Repeat choices in minutes, matching the desktop select.
-const DEFAULT_REPEAT_VALUES = [0, 15, 30, 60, 120, 180];
+// Reminder notifications are intentionally not offered in the userscript: they
+// only work while the tab is open, so the phone apps and the OS own reminders.
 
 function gmStorage() {
     if (typeof GM_getValue === 'function' && typeof GM_setValue === 'function') {
@@ -57,7 +55,7 @@ function styleText() {
         /* The shadow root resets everything with all: initial, so the host
            element falls back to the browser default font. Declare the UI font
            explicitly here and force it onto every descendant, so siblings such
-           as .panel/.banner (which do not inherit from .wrap) and text that
+           as .panel (which does not inherit from .wrap) and text that
            only appears after a session starts can never switch fonts. */
         :host {
             all: initial;
@@ -213,22 +211,6 @@ function styleText() {
         .lang { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; }
         .log { margin-top: 8px; font-size: 11px; color: #333; min-height: 14px; }
         .link { display: block; margin-top: 8px; font-size: 12px; color: #000080; }
-
-        .banner {
-            position: fixed; left: 50%; top: 12px; transform: translateX(-50%);
-            z-index: 2147483647; width: min(420px, calc(100vw - 20px));
-            display: flex; align-items: center; gap: 8px;
-            padding: 8px 10px; color: #000; background: #ffffcc;
-            font-size: 13px; border: 2px solid #000;
-            box-shadow: 2px 2px 0 rgba(0,0,0,.4);
-        }
-        .banner[hidden] { display: none; }
-        .banner .banner-text { flex: 1; }
-        .banner button {
-            font: inherit; font-weight: 700; cursor: pointer;
-            background: #c0c0c0; border: 2px solid;
-            border-color: #ffffff #404040 #404040 #ffffff;
-        }
     `;
 }
 
@@ -319,26 +301,6 @@ function buildUi() {
                     <label class="field"><span class="settings-pauseChance"></span>
                         <input type="number" min="0" max="100" step="1" class="pause-chance" inputmode="numeric"></label>
                 </fieldset>
-                <fieldset>
-                    <legend class="legend-reminder"></legend>
-                    <label class="field check">
-                        <input type="checkbox" class="reminder-enabled">
-                        <span class="settings-reminderEnabled"></span>
-                    </label>
-                    <label class="field left"><span class="settings-reminder"></span>
-                        <input type="time" class="reminder-time"></label>
-                    <label class="field"><span class="settings-repeat"></span>
-                        <select class="reminder-repeat">
-                            <option value="0" data-i18n="repeat.0"></option>
-                            <option value="15" data-i18n="repeat.15"></option>
-                            <option value="30" data-i18n="repeat.30"></option>
-                            <option value="60" data-i18n="repeat.60"></option>
-                            <option value="120" data-i18n="repeat.120"></option>
-                            <option value="180" data-i18n="repeat.180"></option>
-                        </select>
-                    </label>
-                    <p class="hint settings-reminderHint"></p>
-                </fieldset>
                 <div class="settings-actions">
                     <button class="save" type="button"></button>
                     <button class="reset" type="button"></button>
@@ -362,24 +324,13 @@ function buildUi() {
     bubble.className = 'bubble';
     bubble.type = 'button';
 
-    const banner = document.createElement('div');
-    banner.className = 'banner';
-    banner.hidden = true;
-    banner.innerHTML = `
-        <span class="banner-text"></span>
-        <button class="banner-close" type="button"></button>
-    `;
-
     wrap.append(bubble);
-    shadow.append(style, wrap, panel, banner);
+    shadow.append(style, wrap, panel);
     document.documentElement.appendChild(root);
 
     els = {
         panel,
         bubble,
-        banner,
-        bannerText: banner.querySelector('.banner-text'),
-        bannerClose: banner.querySelector('.banner-close'),
         title: panel.querySelector('.title'),
         logo: panel.querySelector('.logo'),
         version: panel.querySelector('.version'),
@@ -392,7 +343,6 @@ function buildUi() {
         settingsSummary: panel.querySelector('summary'),
         legendBehavior: panel.querySelector('.legend-behavior'),
         legendTiming: panel.querySelector('.legend-timing'),
-        legendReminder: panel.querySelector('.legend-reminder'),
         settingsValidity: panel.querySelector('.settings-validity'),
         settingsAutostart: panel.querySelector('.settings-autostart'),
         settingsThinkMin: panel.querySelector('.settings-thinkMin'),
@@ -405,10 +355,6 @@ function buildUi() {
         settingsTypeMax: panel.querySelector('.settings-typeMax'),
         settingsTypoChance: panel.querySelector('.settings-typoChance'),
         settingsPauseChance: panel.querySelector('.settings-pauseChance'),
-        settingsReminderEnabled: panel.querySelector('.settings-reminderEnabled'),
-        settingsReminder: panel.querySelector('.settings-reminder'),
-        settingsRepeat: panel.querySelector('.settings-repeat'),
-        settingsReminderHint: panel.querySelector('.settings-reminderHint'),
         validity: panel.querySelector('.validity'),
         autostart: panel.querySelector('.autostart'),
         thinkMin: panel.querySelector('.think-min'),
@@ -421,9 +367,6 @@ function buildUi() {
         typeMax: panel.querySelector('.type-max'),
         typoChance: panel.querySelector('.typo-chance'),
         pauseChance: panel.querySelector('.pause-chance'),
-        reminderEnabled: panel.querySelector('.reminder-enabled'),
-        reminderTime: panel.querySelector('.reminder-time'),
-        reminderRepeat: panel.querySelector('.reminder-repeat'),
         save: panel.querySelector('.save'),
         reset: panel.querySelector('.reset'),
         saveNote: panel.querySelector('.save-note'),
@@ -470,9 +413,6 @@ function buildUi() {
         engine.stop();
         render();
     });
-    els.bannerClose.addEventListener('click', () => {
-        els.banner.hidden = true;
-    });
     els.langSelect.addEventListener('change', () => {
         language = normalizeLanguage(els.langSelect.value);
         storage.set('language', language);
@@ -504,7 +444,6 @@ function applyStaticText() {
     els.settingsSummary.textContent = t('settings.title');
     els.legendBehavior.textContent = t('settings.behavior');
     els.legendTiming.textContent = t('settings.timing');
-    els.legendReminder.textContent = t('settings.reminders');
     els.settingsValidity.textContent = t('settings.validity');
     els.settingsAutostart.textContent = t('settings.autostart');
     els.settingsThinkMin.textContent = t('settings.thinkMin');
@@ -517,21 +456,12 @@ function applyStaticText() {
     els.settingsTypeMax.textContent = t('settings.typeMax');
     els.settingsTypoChance.textContent = t('settings.typoChance');
     els.settingsPauseChance.textContent = t('settings.pauseChance');
-    els.settingsReminderEnabled.textContent = t('settings.reminderEnabled');
-    els.settingsReminder.textContent = t('settings.reminder');
-    els.settingsRepeat.textContent = t('settings.repeat');
-    els.settingsReminderHint.textContent = t('settings.reminderHint');
     els.save.textContent = t('settings.save');
     els.reset.textContent = t('settings.reset');
     els.statsToggle.textContent = t('stats.button');
     els.langLabel.textContent = t('panel.language');
-    els.bannerText.textContent = t('reminder.banner');
-    els.bannerClose.textContent = 'OK';
     els.link.textContent = t('panel.link');
     els.kofi.textContent = t('panel.support');
-    for (const option of els.reminderRepeat.options) {
-        option.textContent = t(option.dataset.i18n);
-    }
     for (const tab of els.statsTabs) {
         tab.textContent = t(`stats.${tab.dataset.period}`);
     }
@@ -542,18 +472,6 @@ function applyStaticText() {
 
 function readAutostart() {
     return storage.get('autostart', false) === true;
-}
-
-function readReminder() {
-    const stored = storage.get(REMINDER_KEY, null);
-    if (!stored || typeof stored !== 'object') return {...DEFAULT_REMINDER};
-    return {
-        enabled: stored.enabled !== false,
-        time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(stored.time ?? '')) ? stored.time : DEFAULT_REMINDER.time,
-        repeat_minutes: Number.isFinite(Number(stored.repeat_minutes))
-            ? Math.max(0, Math.round(Number(stored.repeat_minutes)))
-            : 0
-    };
 }
 
 /** Fills the settings inputs from the persisted config without clobbering typing. */
@@ -572,14 +490,6 @@ function syncSettings() {
     els.typoChance.value = String(Math.round((delays.typo_chance ?? 0.15) * 100));
     els.pauseChance.value = String(Math.round((delays.type_pause_chance ?? 0.12) * 100));
     els.autostart.checked = readAutostart();
-
-    const reminder = readReminder();
-    els.reminderEnabled.checked = reminder.enabled;
-    els.reminderTime.value = reminder.time;
-    els.reminderRepeat.value = String(reminder.repeat_minutes);
-    if (![...els.reminderRepeat.options].some(option => option.value === els.reminderRepeat.value)) {
-        els.reminderRepeat.value = '0';
-    }
     els.saveNote.textContent = '';
 }
 
@@ -608,26 +518,17 @@ function saveSettings() {
         }
     });
     storage.set('autostart', els.autostart.checked);
-    storage.set(REMINDER_KEY, {
-        enabled: els.reminderEnabled.checked,
-        time: /^([01]\d|2[0-3]):[0-5]\d$/.test(els.reminderTime.value) ? els.reminderTime.value : DEFAULT_REMINDER.time,
-        repeat_minutes: DEFAULT_REPEAT_VALUES.includes(Number(els.reminderRepeat.value))
-            ? Number(els.reminderRepeat.value)
-            : 0
-    });
     syncSettings();
     els.saveNote.textContent = t('settings.saved');
 }
 
 /**
- * Restores every setting to its default once more. Credentials (login and
- * password) and the chosen language are deliberately left untouched, and the
- * reminder stays enabled with sane defaults.
+ * Restores every setting to its default once more. The chosen language is
+ * deliberately left untouched.
  */
 function resetSettings() {
     engine.setConfig({...DEFAULT_CONFIG});
     storage.set('autostart', false);
-    storage.set(REMINDER_KEY, {...DEFAULT_REMINDER});
     els.saveNote.textContent = t('settings.resetDone');
     syncSettings();
 }
@@ -711,33 +612,7 @@ function onEvent(event) {
     if (event.type === 'log' || event.type === 'error') {
         els.log.textContent = event.message;
     }
-    if (event.type === 'finished' && (event.state?.answers ?? 0) > 0) {
-        // A session was completed today — hide the reminder if it is on screen.
-        els.banner.hidden = true;
-    }
     render();
-}
-
-/**
- * The simplest possible userscript reminder: while a tab is open, show an
- * in-page banner once after the reminder time when today's session is not
- * done. Userscript code does not run when the tab is closed, so background
- * notifications are left to the phone apps and the OS reminder tools.
- */
-function maybeShowBanner() {
-    const reminder = readReminder();
-    if (!reminder.enabled || !engine) return;
-    const [hours, minutes] = reminder.time.split(':').map(Number);
-    const now = new Date();
-    if (now.getHours() * 60 + now.getMinutes() < hours * 60 + minutes) return;
-    let todayAnswers = 0;
-    try {
-        todayAnswers = engine.getStats().today.answers;
-    } catch (error) {
-        return;
-    }
-    if (todayAnswers > 0) return;
-    els.banner.hidden = false;
 }
 
 function shouldAutostart() {
@@ -768,7 +643,6 @@ function boot() {
         applyStaticText();
         render();
     }
-    maybeShowBanner();
     if (shouldAutostart()) {
         setTimeout(() => {
             engine.start();

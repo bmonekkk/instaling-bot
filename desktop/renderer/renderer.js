@@ -30,6 +30,8 @@ const els = {
     reminderEnabled: $('reminder-enabled'),
     reminderTime: $('reminder-time'),
     reminderRepeat: $('reminder-repeat'),
+    reminderWeeklyGoal: $('reminder-weekly-goal'),
+    reminderProgress: $('reminder-progress'),
     runInTray: $('run-in-tray'),
     startAtLogin: $('start-at-login'),
     notifySessionFinished: $('notify-session-finished'),
@@ -170,6 +172,7 @@ function applyLanguage(value) {
         applyBotState(appState.bot);
     }
     if (statsCache) renderStats(statsPeriod);
+    renderWeeklyProgress(statsCache);
 }
 
 function fillForm(config) {
@@ -211,6 +214,7 @@ function fillForm(config) {
     if (!els.reminderRepeat.value || ![...els.reminderRepeat.options].some(option => option.value === els.reminderRepeat.value)) {
         els.reminderRepeat.value = '0';
     }
+    els.reminderWeeklyGoal.value = String(config.reminder?.weekly_goal ?? 0);
     els.runInTray.checked = Boolean(config.background?.run_in_tray);
     els.startAtLogin.checked = Boolean(config.background?.start_at_login);
     els.notifySessionFinished.checked = config.notifications?.session_finished !== false;
@@ -230,7 +234,8 @@ function collectSettings() {
         reminder: {
             enabled: els.reminderEnabled.checked,
             time: els.reminderTime.value || '17:00',
-            repeat_minutes: Math.max(0, Math.round(toNumber(els.reminderRepeat, 0)))
+            repeat_minutes: Math.max(0, Math.round(toNumber(els.reminderRepeat, 0))),
+            weekly_goal: Math.max(0, Math.min(99, Math.round(toNumber(els.reminderWeeklyGoal, 0))))
         },
         background: {
             run_in_tray: els.runInTray.checked,
@@ -388,7 +393,11 @@ function applyBotState(bot) {
     }
 
     startedAt = bot.startedAt ?? null;
+    const previousFinishedAt = finishedAt;
     finishedAt = bot.finishedAt ?? null;
+    if (finishedAt && finishedAt !== previousFinishedAt) {
+        refreshWeeklyProgress();
+    }
     scheduleElapsed();
     updateButtons();
 }
@@ -404,6 +413,7 @@ async function loadState() {
         applyLanguage(state.config?.language ?? language);
         fillForm(state.config ?? {});
         applyBotState(state.bot);
+        refreshWeeklyProgress();
         const version = state.version ? `v${state.version}` : 'v4.3.3';
         els.titleVersion.textContent = version;
         els.footerVersion.textContent = version;
@@ -499,6 +509,30 @@ function renderStats(period = statsPeriod) {
     }
 }
 
+/** Renders the "X/Y this week" hint from the latest stats payload. */
+function renderWeeklyProgress(data = statsCache) {
+    if (!els.reminderProgress) return;
+    const goal = Math.max(0, Math.round(Number(data?.weekGoal ?? 0)));
+    const done = Math.max(0, Math.round(Number(data?.weekSessions ?? 0)));
+    if (goal <= 0) {
+        els.reminderProgress.hidden = true;
+        els.reminderProgress.textContent = '';
+        return;
+    }
+    els.reminderProgress.hidden = false;
+    els.reminderProgress.textContent = tr('reminder.weeklyProgress', {done, goal});
+}
+
+async function refreshWeeklyProgress() {
+    if (!api) return;
+    try {
+        statsCache = await api.getStats();
+        renderWeeklyProgress(statsCache);
+    } catch (error) {
+        renderWeeklyProgress({weekGoal: 0});
+    }
+}
+
 async function openStats() {
     if (!api) return;
     els.statsModal.hidden = false;
@@ -549,7 +583,7 @@ function defaultSettings() {
         show_browser: true,
         mute_audio: true,
         debug: false,
-        reminder: {enabled: true, time: '17:00', repeat_minutes: 0},
+        reminder: {enabled: true, time: '17:00', repeat_minutes: 0, weekly_goal: 0},
         background: {run_in_tray: false, start_at_login: false},
         notifications: {session_finished: true},
         delays: {

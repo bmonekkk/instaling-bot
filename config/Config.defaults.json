@@ -41,7 +41,8 @@
     "reminder": {
         "enabled": true,
         "time": "17:00",
-        "repeat_minutes": 0
+        "repeat_minutes": 0,
+        "weekly_goal": 0
     },
     "background": {
         "run_in_tray": false,

@@ -12,6 +12,7 @@ const {
     dateKey,
     parseTime,
     repeatMinutes,
+    weeklyGoal,
     isReminderDue,
     loadState,
     saveState,
@@ -90,6 +91,26 @@ test('isReminderDue supports the legacy date-only state', () => {
     const now = new Date(2026, 0, 15, 18, 0);
     assert.equal(isReminderDue({reminder: {time: '17:00'}}, {lastNotified: '2026-01-15'}, now), false);
     assert.equal(isReminderDue({reminder: {time: '17:00', repeat_minutes: 30}}, {lastNotified: '2026-01-15'}, now), false);
+});
+
+test('weeklyGoal normalizes the configured weekly target', () => {
+    assert.equal(weeklyGoal({weekly_goal: 3}), 3);
+    assert.equal(weeklyGoal({weekly_goal: '2'}), 2);
+    assert.equal(weeklyGoal({weekly_goal: 0}), 0);
+    assert.equal(weeklyGoal({weekly_goal: -1}), 0);
+    assert.equal(weeklyGoal({weekly_goal: 1000}), 99);
+    assert.equal(weeklyGoal({}), 0);
+});
+
+test('isReminderDue stays quiet once the weekly goal is met', () => {
+    const now = new Date(2026, 0, 15, 18, 0);
+    const config = {reminder: {time: '17:00', weekly_goal: 3}};
+    assert.equal(isReminderDue(config, {}, now, 0), true);
+    assert.equal(isReminderDue(config, {}, now, 2), true);
+    assert.equal(isReminderDue(config, {}, now, 3), false);
+    assert.equal(isReminderDue(config, {}, now, 5), false);
+    // 0 disables the goal, so the daily behaviour is unchanged.
+    assert.equal(isReminderDue({reminder: {time: '17:00', weekly_goal: 0}}, {}, now, 10), true);
 });
 
 test('state helpers round-trip and reject malformed JSON objects', async t => {

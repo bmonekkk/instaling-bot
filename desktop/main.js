@@ -13,9 +13,10 @@ const {
     markNotified,
     markSessionDone,
     parseTime,
-    repeatMinutes
+    repeatMinutes,
+    weeklyGoal
 } = require('../src/reminder.js');
-const {loadStats, summarizeAll} = require('../src/stats.js');
+const {loadStats, summarizeAll, weekSessions} = require('../src/stats.js');
 const {hasStoredPassword, migrate, readPassword, seal} = require('./credential-store.js');
 const {buildDisplayNotificationScript} = require('./apple-notification.js');
 const {t, normalizeLanguage} = require('./renderer/i18n.js');
@@ -310,6 +311,13 @@ function applySettings(current, payload) {
             0,
             1440,
             true
+        ),
+        weekly_goal: clampNumber(
+            reminder.weekly_goal,
+            weeklyGoal(current.reminder),
+            0,
+            99,
+            true
         )
     };
 
@@ -434,7 +442,8 @@ function configForRenderer(config) {
         reminder: {
             enabled: config.reminder?.enabled !== false,
             time: validReminderTime(config.reminder?.time) ?? '17:00',
-            repeat_minutes: repeatMinutes(config.reminder)
+            repeat_minutes: repeatMinutes(config.reminder),
+            weekly_goal: weeklyGoal(config.reminder)
         },
         background: {
             run_in_tray: Boolean(config.background?.run_in_tray),
@@ -977,7 +986,8 @@ async function checkReminder() {
 
     const state = await loadReminderState(DATA_DIR);
     const now = new Date();
-    if (!isReminderDue(config, state, now)) return;
+    const stats = await loadStats(DATA_DIR);
+    if (!isReminderDue(config, state, now, weekSessions(stats, now))) return;
 
     if (Notification.isSupported() || process.platform === 'darwin') {
         postNotification({body: tr('notify.reminder'), onClick: showWindow});
@@ -1114,7 +1124,13 @@ function registerIpc() {
     ipcMain.handle('app:get-stats', async event => {
         assertSender(event);
         const stats = await loadStats(DATA_DIR);
-        return summarizeAll(stats);
+        const now = new Date();
+        const config = configCache ?? await loadConfig();
+        return {
+            ...summarizeAll(stats, now),
+            weekSessions: weekSessions(stats, now),
+            weekGoal: weeklyGoal(config.reminder)
+        };
     });
 
     ipcMain.handle('app:save-settings', async (event, payload) => {

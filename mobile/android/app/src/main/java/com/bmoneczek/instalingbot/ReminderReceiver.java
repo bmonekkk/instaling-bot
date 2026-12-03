@@ -33,6 +33,14 @@ public class ReminderReceiver extends BroadcastReceiver {
         // every later reminder until the next day.
         if (today.equals(prefs.getString("last_session_date", ""))) return;
 
+        // A met weekly goal silences reminders until the next Monday.
+        int weeklyGoal = prefs.getInt("reminder_weekly_goal", 0);
+        if (weeklyGoal > 0
+                && MainActivity.weekKey(now).equals(prefs.getString("week_key", ""))
+                && prefs.getInt("week_sessions", 0) >= weeklyGoal) {
+            return;
+        }
+
         // Never notify before the configured time, even if an inexact alarm is
         // delivered early.
         int hour = prefs.getInt("reminder_hour", 17);

@@ -39,7 +39,8 @@ i plik `.user.js`.
 Aplikacje mobilne nie zapisują hasła: logujesz się na `instaling.pl` w ich WebView.
 Sesja działa tylko przy otwartej aplikacji lub karcie. Pełna instrukcja: [Mobile](Mobile).
 APK i IPA mają też przycisk **☕** w pasku tytułu (wsparcie na Ko-fi), a panel userscriptu
-link do Ko-fi pod linkiem do GitHuba.
+link do Ko-fi pod linkiem do GitHuba. Android i iOS mają **tygodniowy cel sesji** oraz
+natywne logowanie (iOS); userscript nie ma przypomnień.
 
 ## CLI: Linux, macOS i Windows
 

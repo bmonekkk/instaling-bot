@@ -42,7 +42,11 @@ są uzupełniane wstecz dla sesji sprzed aktualizacji.
 - aplikacja musi działać (także w zasobniku),
 - musi być po wybranej godzinie,
 - dzisiejsza sesja nie może być jeszcze ukończona,
-- przy `repeat_minutes` kolejne przypomnienie pojawi się po wybranym interwale.
+- przy `repeat_minutes` kolejne przypomnienie pojawi się po wybranym interwale,
+- jeśli ustawisz **tygodniowy cel sesji**, po jego osiągnięciu przypomnienia milkną do
+  następnego poniedziałku,
+- userscript nie ma przypomnień — działają tylko przy otwartej karcie, więc zostały w
+  aplikacjach desktop, Android i iOS.
 
 ## Czy aplikacja aktualizuje się sama?
 

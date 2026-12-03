@@ -99,7 +99,8 @@ Deliverable: `src/core/` + tests, mobile fixtures, spike script.
 | PL/EN interface | yes | yes | yes | yes |
 | Humanized typing | yes | yes | yes | yes |
 | Timing settings (click/nav/type/pause/typo + accuracy) | yes | yes | yes | yes |
-| Daily reminder | yes (repeating) | in-page banner | yes (repeating) | yes (repeating) |
+| Daily reminder | yes (repeating) | no (removed) | yes (repeating) | yes (repeating) |
+| Weekly session goal | yes | no | yes | yes |
 | Statistics (day/week/month/year/all) | yes | yes | yes | yes |
 | Update check | yes | yes | yes | yes |
 | Ko-fi support link | tray + settings | footer link | title-bar ☕ | title-bar ☕ |
@@ -199,5 +200,18 @@ Shipped as one 4.0.0 release instead of a separate 3.4.0 beta:
   the userscript adds a second `.kofi` footer link using the new `panel.support` string.
   All open `https://ko-fi.com/bmonekkk` externally, and the labels follow PL/EN. UI-only,
   so no version bump accompanies it.
+- **Weekly session goal + userscript reminder removal (unreleased).** `engine.getStats()`
+  now returns `thisWeek = {from, to, sessions}` (Monday-start). Android mirrors it into
+  `week_key`/`week_sessions` prefs and iOS into UserDefaults, and both native reminders
+  skip once the goal is met (iOS jumps to the next Monday). The userscript's banner,
+  reminder settings and `reminder.*`/`repeat.*` strings were removed — reminders only ran
+  while the tab was open.
+- **Pre-session page fix (unreleased).** `isFinished()` gained `hasSessionControl()`: a
+  "get ready" page with a visible continue control (or a start control before the first
+  answer) is no longer treated as the end of the session, so mobile clicks "Kontynuuj"
+  like the desktop instead of finishing with zero answers.
+- **Native iOS login (unreleased).** The login page is the site's own form; `detectLoginPage()`
+  opens a native sheet with Email/login + Password fields and the clean Done accessory, then
+  fills the web form and submits it.
 - **Oversized userscript panel (fixed in 4.2.1).** The panel uses
   `max-height: calc(100dvh - 96px)` with a `100vh` fallback and `overscroll-behavior: contain`.

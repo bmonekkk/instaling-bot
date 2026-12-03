@@ -46,20 +46,22 @@ statistics panel, a "restore defaults" action and the same three timing ranges:
 
 - **Android APK** — native WebView shell with Start/Stop, PL/EN, answer counter,
   statistics, a ⚙ settings dialog (accuracy, the three pause ranges, typing delays,
-  reminder time and a frequency dropdown), a reminder that repeats every N minutes and
-  stops once a session is finished that day, a "restore defaults" button, a ☕ button in
-  the title bar that opens the Ko-fi support page, an update button and
-  `instalingbot://start` / `instalingbot://stop` deep links for Tasker/MacroDroid.
-- **iOS IPA** — unsigned build for SideStore/AltStore with the same engine, settings,
-  statistics, a reminder-frequency dropdown, a repeating configurable reminder, a ☕ Ko-fi
-  button in the title bar and a URL scheme for Shortcuts. A free Apple ID needs a refresh
-  every 7 days.
+  reminder time and a frequency dropdown, weekly session goal), a reminder that repeats
+  every N minutes and stops once a session is finished that day or the weekly goal is met,
+  a "restore defaults" button, a ☕ button in the title bar that opens the Ko-fi support
+  page, an update button and `instalingbot://start` / `instalingbot://stop` deep links for
+  Tasker/MacroDroid.
+- **iOS IPA** — unsigned build for SideStore/AltStore with the same engine, settings
+  (including the weekly session goal), statistics, a reminder-frequency dropdown, a
+  repeating configurable reminder, a native login sheet with the clean "Done" accessory, a
+  ☕ Ko-fi button in the title bar and a URL scheme for Shortcuts. A free Apple ID needs a
+  refresh every 7 days.
 - **Userscript** — floating panel for Safari on iOS/iPadOS and Firefox on Android, with
-  a persisted settings panel (accuracy, the three pause ranges, typing delays, reminder
-  time and frequency, autostart), statistics, a "restore defaults" button, an in-page
-  reminder banner, a ☕ "Support on Ko-fi" link under the GitHub link, `?autostart=1`,
-  `?lang=en`, GM storage and automatic updates through `@updateURL`. The panel is sized
-  with `100dvh` so it stays inside Safari's viewport.
+  a persisted settings panel (accuracy, the three pause ranges, typing delays, autostart),
+  statistics, a "restore defaults" button, a ☕ "Support on Ko-fi" link under the GitHub
+  link, `?autostart=1`, `?lang=en`, GM storage and automatic updates through `@updateURL`.
+  The panel is sized with `100dvh` so it stays inside Safari's viewport. It has no
+  reminders: they only work while the tab is open, so desktop/Android/iOS own them.
 
 The website tags every download with OS/minimum version, architecture and format, and
 detects the visitor's device (Windows, macOS ARM64/Intel, Android, iPhone, iPad, Linux)
@@ -89,6 +91,9 @@ tray mode and hidden background sessions.
   between Polish and English.
 - Support: voluntary, via Ko-fi (https://ko-fi.com/bmonekkk). The desktop tray menu and
   settings panel, the APK/IPA title bar and the userscript panel expose a ☕ link to it.
+- Weekly session goal (desktop, Android, iOS): `reminder.weekly_goal` / `reminder_weekly_goal`,
+  default `0` (off). Sessions are counted Monday–Sunday; once the goal is met reminders stay
+  quiet until the next Monday.
 - Installers, APK and IPA are unsigned; SmartScreen and Gatekeeper may warn on first launch.
 - Mobile sessions stop when the app/tab is suspended in the background.
 - The project is educational, is not affiliated with InstaLing and is not intended to cheat.

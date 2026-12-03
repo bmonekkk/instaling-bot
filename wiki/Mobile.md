@@ -9,7 +9,7 @@ paska) i niezawodnie chowa klawiaturę. Android używa tych samych, kompaktowych
 co iOS, a pasek stanu z zegarem płynnie przedłuża gradient paska tytułu. Wszystkie warianty mobilne używają tego samego
 silnika co desktop: odpowiedzi, literówki, zapamiętywanie słówek i interfejs PL/EN. Mają
 też te same **ustawienia** (poprawność odpowiedzi, trzy zakresy pauz, czasy pisania,
-literówki, godzina i częstotliwość przypomnienia), przycisk
+literówki, godzina i częstotliwość przypomnienia, **tygodniowy cel sesji**), przycisk
 **Przywróć domyślne** oraz **pełne statystyki** z zakładkami tydzień / miesiąc / rok /
 wszystko (sesje, odpowiedzi, skuteczność, nowe słówka, czas i aktywne dni).
 
@@ -37,14 +37,16 @@ dzisiejsze statystyki. Gdy jest nowsze wydanie, pojawia się przycisk **Aktualiz
   (`think_min`/`think_max`), pauza po błędzie lub nowym słówku (`review_min`/`review_max`),
   pauza po poprawnej odpowiedzi (`review_correct_min`/`review_correct_max`), czasy pisania
   (`type_min`/`type_max`), szanse na pauzę i literówkę (`type_pause_chance`, `typo_chance`)
-  oraz godzina i częstotliwość przypomnienia. Przycisk **Przywróć domyślne** resetuje
-  wszystko poza loginem, hasłem i językiem. Wartości zapisują się w aplikacji i działają
-  od razu.
+  oraz godzina i częstotliwość przypomnienia, a także **tygodniowy cel sesji**. Przycisk
+  **Przywróć domyślne** resetuje wszystko poza loginem, hasłem i językiem. Wartości
+  zapisują się w aplikacji i działają od razu.
 - **Statystyki (📊):** panel z zakładkami tydzień / miesiąc / rok / wszystko — sesje,
   odpowiedzi, poprawne i błędne, skuteczność, nowe słówka, łączny czas i aktywne dni.
 - **Przypomnienie (⏰):** codzienne powiadomienie o wybranej godzinie (domyślnie 17:00).
   Częstotliwość wybierasz z listy (raz dziennie lub co 15/30/60/120/180 min). Przypomnienia
-  zatrzymują się, gdy ukończysz dzisiejszą sesję.
+  zatrzymują się, gdy ukończysz dzisiejszą sesję. **Tygodniowy cel sesji** (`0` = wyłączony)
+  liczy sesje od poniedziałku i po jego osiągnięciu wycisza przypomnienia do następnego
+  poniedziałku. Postęp widać pod licznikiem odpowiedzi, np. „Tygodniowy cel sesji: 3/3”.
 - Android 7+ (minSdk 24), targetSdk 35.
 - Android 13+ poprosi o zgodę na powiadomienia.
 - Przypomnienie przetrwa restart telefonu (`BootReceiver` czyta zapisaną godzinę).
@@ -68,9 +70,8 @@ czasy pisania oraz autostart. Ustawienia i słówka zapisują się w `GM_setValu
 `100dvh`, więc nie wychodzi poza ekran Safari. Skrypt aktualizuje się przez `@updateURL`.
 Na dole panelu są dwa linki: **GitHub / aktualizacje** i **☕ Wesprzyj projekt na Ko-fi**.
 
-Zamiast powiadomień w tle userscript pokazuje **banner na stronie**: pojawia się, gdy
-otworzysz kartę `instaling.pl` po godzinie przypomnienia, a dzisiejsza sesja nie jest
-jeszcze ukończona.
+Userscript **nie ma przypomnień** — działały tylko przy otwartej karcie, więc zostały
+usunięte; przypomnienia i tygodniowy cel sesji są w aplikacjach desktop, Android i iOS.
 
 ## iOS: IPA dla SideStore / AltStore
 
@@ -81,9 +82,16 @@ jeszcze ukończona.
 IPA jest **niepodpisana** — podpisujesz ją własnym Apple ID. Darmowe konto wymaga
 odświeżenia co **7 dni**; SideStore potrafi robić to automatycznie. Aplikacja ma PL/EN,
 ustawienia sesji (w tym szybkość klikania przycisków), **listę częstotliwości przypomnienia**
-z godziną wyrównaną do lewej, **panel statystyk** (tydzień / miesiąc / rok / wszystko),
-**Przywróć domyślne**, przycisk aktualizacji i przycisk **☕** w pasku tytułu (wsparcie na
-Ko-fi).
+z godziną wyrównaną do lewej, **tygodniowy cel sesji**, **panel statystyk** (tydzień /
+miesiąc / rok / wszystko), **Przywróć domyślne**, przycisk aktualizacji i przycisk **☕** w
+pasku tytułu (wsparcie na Ko-fi).
+
+Strona logowania to formularz www, więc iOS pokazywał tam systemowy pasek z chevronami i
+„Done”. Aplikacja wykrywa logowanie i pokazuje **natywny arkusz** z polami **Email / login**
+i **Hasło** oraz czystym przyciskiem **Gotowe** (jak w ustawieniach); „Zaloguj” wypełnia
+formularz na stronie i wysyła go. Arkusz można zamknąć i zalogować się bezpośrednio na
+stronie.
+
 Skróty iOS mogą użyć `instalingbot://start` / `instalingbot://stop`.
 
 ## Userscript na Androidzie
