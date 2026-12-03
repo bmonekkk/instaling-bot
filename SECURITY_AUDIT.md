@@ -1,10 +1,19 @@
-# Security audit — instaling-bot 4.3.3
+# Security audit — instaling-bot 4.4.0
 
 Scope: desktop (Electron), CLI + shared core, browser userscript, Android WebView APK,
 iOS WKWebView IPA, website, and the CI/release pipeline. This is a **self-assessment**, not
 an external penetration test, and it does **not** claim the project is fully secure. Every
 finding below is either fixed (in 4.1.0, 4.2.0, 4.2.2 or 4.3.2), mitigated by design, or
 listed as an accepted limitation.
+
+## 4.4.0 — no security-surface change
+
+4.4.0 adds the weekly session goal, a native iOS login sheet and UI fixes, and removes the
+userscript reminder banner. None of it touches storage, network or permissions: the weekly
+goal only reads the local statistics and the existing reminder config; the iOS login sheet
+does not store or transmit credentials — it fills the website's own `#log_email` /
+`#log_password` inputs in the WebView through the native value setter and submits the form,
+exactly as if typed on the page. The removed userscript reminder code was client-side only.
 
 ## 4.3.3 — no security-surface change
 
@@ -134,7 +143,7 @@ tool. They are **not** claiming to be solved.
    old `chmod 600` / ACL kept as defence in depth.
 6. **Supply chain (Low–Medium).** GitHub Actions are pinned to mutable major tags rather
    than commit SHAs; `release.yml` grants workflow-wide `contents: write`; no build
-   provenance/SBOM. Hardening planned but not done yet as of 4.3.3.
+   provenance/SBOM. Hardening planned but not done yet as of 4.4.0.
 7. **Swift is not covered by CodeQL** (JS/TS and Java/Kotlin only).
 
 ## Reproducing the checks

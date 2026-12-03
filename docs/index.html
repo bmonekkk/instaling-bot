@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <title>instaling-bot — bot do instaling.pl (Windows, macOS, Android, iOS, CLI)</title>
-    <meta name="description" content="Bot do instaling.pl na Windows, macOS, Android, iOS, w terminalu i jako userscript — wersja 4.3.3. Wspólny silnik, humanizacja pisania, statystyki i interfejs PL/EN.">
+    <meta name="description" content="Bot do instaling.pl na Windows, macOS, Android, iOS, w terminalu i jako userscript — wersja 4.4.0 z tygodniowym celem sesji, natywnym logowaniem na iOS, wspólnym silnikiem, humanizacją pisania, statystykami i interfejsem PL/EN.">
     <meta name="keywords" content="instaling bot, instaling.pl bot, automatyczne rozwiązywanie słówek, bot do instaling, instaling 2026, nauka słówek, aplikacja desktopowa, android apk, ios ipa, sidestore, userscript, tampermonkey, electron, windows, macos, linux, cli, puppeteer, nodejs, open source, human like typing, przypomnienia, statystyki, aktualizacje, angielski, polski, interfejs PL EN">
     <meta name="author" content="bmonekkk">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -22,7 +22,7 @@
     <link rel="alternate" type="application/atom+xml" title="instaling-bot — wydania" href="https://github.com/bmonekkk/instaling-bot/releases.atom">
     <meta property="og:type" content="website">
     <meta property="og:title" content="instaling-bot — bot do instaling.pl (Windows, macOS, Android, iOS, CLI)">
-    <meta property="og:description" content="Desktop, Android, iOS i CLI. Automatyczne rozwiązywanie słówek, live log i wspólny silnik. Wersja 4.3.3 z APK, niepodpisaną IPA, userscriptem do Safari, pełnymi ustawieniami czasów i przypomnieniami z powtarzaniem. Open source, ISC.">
+    <meta property="og:description" content="Desktop, Android, iOS i CLI. Automatyczne rozwiązywanie słówek, live log i wspólny silnik. Wersja 4.4.0 z tygodniowym celem sesji, natywnym logowaniem na iOS, APK, niepodpisaną IPA i userscriptem do Safari. Open source, ISC.">
     <meta property="og:url" content="https://bmonekkk.github.io/instaling-bot/">
     <meta property="og:site_name" content="instaling-bot">
     <meta property="og:locale" content="pl_PL">
@@ -54,7 +54,7 @@
         "@type": "SoftwareApplication",
         "name": "instaling-bot",
         "alternateName": "Instaling Bot",
-        "softwareVersion": "4.3.3",
+        "softwareVersion": "4.4.0",
         "applicationCategory": "EducationalApplication",
         "applicationSubCategory": "Language learning automation",
         "operatingSystem": "Windows 10/11, macOS 13+, Linux, Android 7+, iOS/iPadOS 16+",
@@ -121,7 +121,7 @@
                 "name": "Jak zainstalować instaling-bot na Androidzie?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Pobierz plik instaling-bot-4.3.3-android.apk z najnowszego wydania, otwórz go i zezwól na instalację z tego źródła. Zaloguj się na instaling.pl w aplikacji, wejdź na stronę instaling.pl i naciśnij Start. APK nie jest w Play Store."
+                    "text": "Pobierz plik instaling-bot-4.4.0-android.apk z najnowszego wydania, otwórz go i zezwól na instalację z tego źródła. Zaloguj się na instaling.pl w aplikacji, wejdź na stronę instaling.pl i naciśnij Start. APK nie jest w Play Store."
                 }
             },
             {
@@ -224,7 +224,7 @@
 <div class="window">
     <div class="titlebar">
         <span class="titlebar-icon">🤖</span>
-        <span class="titlebar-text">instaling-bot — v4.3.3</span>
+        <span class="titlebar-text">instaling-bot — v4.4.0</span>
         <span class="titlebar-buttons" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
     </div>
 
@@ -237,7 +237,7 @@
 
     <main class="content">
         <h1>instaling<span>-bot</span></h1>
-        <p class="lead">Działający, otwartoźródłowy bot do automatycznego rozwiązywania słówek na <strong>instaling.pl</strong>. Wersja 4.3.3 to poprawka: powiadomienia o końcu sesji i przypomnienia docierają teraz także na macOS. Poza tym czeka <strong>desktop dla Windows i macOS</strong>, <strong>APK na Androida</strong>, <strong>IPA i userscript na iOS</strong> oraz pełne CLI — ze wspólnym silnikiem, interfejsem <strong>PL/EN</strong>, humanizacją pisania, statystykami (także na telefonie) i hasłem szyfrowanym w pęku kluczy systemu.</p>
+        <p class="lead">Działający, otwartoźródłowy bot do automatycznego rozwiązywania słówek na <strong>instaling.pl</strong>. Wersja 4.4.0 dodaje <strong>tygodniowy cel sesji</strong> na desktopie, Androidzie i iOS (po jego osiągnięciu przypomnienia milkną do poniedziałku), <strong>natywne logowanie na iOS</strong> z czystym przyciskiem „Gotowe” i poprawia start sesji na telefonie. Poza tym czeka <strong>desktop dla Windows i macOS</strong>, <strong>APK na Androida</strong>, <strong>IPA i userscript na iOS</strong> oraz pełne CLI — ze wspólnym silnikiem, interfejsem <strong>PL/EN</strong>, humanizacją pisania, statystykami (także na telefonie) i hasłem szyfrowanym w pęku kluczy systemu.</p>
 
         <div class="badges">
             <span class="badge">Windows</span>
@@ -250,12 +250,12 @@
             <span class="badge">Statystyki</span>
             <span class="badge">Przypomnienia</span>
             <span class="badge">Ustawienia</span>
-            <span class="badge">v4.3.3</span>
+            <span class="badge">v4.4.0</span>
             <span class="badge">ISC License</span>
         </div>
 
         <p class="actions">
-            <a class="btn primary" id="hero-primary" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-setup-win64.exe">Pobierz dla Windows (.exe)</a>
+            <a class="btn primary" id="hero-primary" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-setup-win64.exe">Pobierz dla Windows (.exe)</a>
             <a class="btn" id="hero-other" href="#downloads">Pobierz dla innego systemu</a>
         </p>
 
@@ -267,7 +267,7 @@
         </section>
 
         <section class="panel highlight">
-            <h2>W przygotowaniu: tygodniowy cel sesji i czyste logowanie na iOS</h2>
+            <h2>Nowość w 4.4.0: tygodniowy cel sesji i czyste logowanie na iOS</h2>
             <div class="grid">
                 <ul>
                     <li><strong>Tygodniowy cel sesji</strong> (desktop, Android, iOS). Ustaw, ile sesji potrzebujesz w tygodniu licząc od poniedziałku; po osiągnięciu celu przypomnienia milkną do następnego poniedziałku. Domyślnie wyłączony (`0`).</li>
@@ -277,13 +277,13 @@
                 <ul>
                     <li><strong>Userscript bez przypomnień.</strong> Banner i ustawienia przypomnień zniknęły — działały tylko przy otwartej karcie. Przypomnienia i cel tygodnia zostają na desktopie, Androidzie i iOS.</li>
                     <li><strong>Poprawka startu sesji na telefonie.</strong> Strona „przygotuj się” z przyciskiem <strong>Kontynuuj</strong> nie jest już mylona z końcem sesji — bot klika dalej, jak desktop.</li>
-                    <li><strong>Bez zmian w 4.3.3.</strong> Powiadomienia macOS, hasło w pęku kluczy i wszystko wcześniejsze działają jak dotąd.</li>
+                    <li><strong>Wszystko z 4.3.x działa.</strong> Powiadomienia macOS, hasło w pęku kluczy i wszystko wcześniejsze zostaje bez zmian.</li>
                 </ul>
             </div>
         </section>
 
         <section class="panel highlight">
-            <h2>Nowość w 4.3.3: powiadomienia działają też na macOS</h2>
+            <h2>Wcześniej w 4.3.3: powiadomienia działają też na macOS</h2>
             <div class="grid">
                 <ul>
                     <li><strong>Powiadomienie o końcu sesji na macOS.</strong> Natywne powiadomienia Electron działają tylko w podpisanych aplikacjach, a instalatory są niepodpisane — macOS je odrzucał. Teraz, gdy system odmówi, bot wysyła powiadomienie awaryjną ścieżką (`osascript`), więc banner o zakończeniu sesji faktycznie się pokazuje.</li>
@@ -326,8 +326,8 @@
                         <span class="dl-tag arch" title="Architektura procesora">x64</span>
                         <span class="dl-tag format" title="Format pakietu">.exe (NSIS)</span>
                     </div>
-                    <span class="filename">instaling-bot-4.3.3-setup-win64.exe</span>
-                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-setup-win64.exe">Pobierz .exe</a>
+                    <span class="filename">instaling-bot-4.4.0-setup-win64.exe</span>
+                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-setup-win64.exe">Pobierz .exe</a>
                 </div>
                 <div class="download-card" id="dl-mac-arm64">
                     <span class="rec-badge">Zalecane dla Twojego urządzenia</span>
@@ -337,8 +337,8 @@
                         <span class="dl-tag arch" title="Architektura procesora">ARM64</span>
                         <span class="dl-tag format" title="Format pakietu">.pkg</span>
                     </div>
-                    <span class="filename">instaling-bot-4.3.3-macos-arm64.pkg</span>
-                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-macos-arm64.pkg">Pobierz .pkg</a>
+                    <span class="filename">instaling-bot-4.4.0-macos-arm64.pkg</span>
+                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-macos-arm64.pkg">Pobierz .pkg</a>
                 </div>
                 <div class="download-card" id="dl-mac-x64">
                     <span class="rec-badge">Zalecane dla Twojego urządzenia</span>
@@ -348,8 +348,8 @@
                         <span class="dl-tag arch" title="Architektura procesora">x64</span>
                         <span class="dl-tag format" title="Format pakietu">.pkg</span>
                     </div>
-                    <span class="filename">instaling-bot-4.3.3-macos-x64.pkg</span>
-                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-macos-x64.pkg">Pobierz .pkg</a>
+                    <span class="filename">instaling-bot-4.4.0-macos-x64.pkg</span>
+                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-macos-x64.pkg">Pobierz .pkg</a>
                 </div>
                 <div class="download-card" id="dl-android">
                     <span class="rec-badge">Zalecane dla Twojego urządzenia</span>
@@ -359,8 +359,8 @@
                         <span class="dl-tag arch" title="Architektura: brak natywnego kodu, APK działa na każdej architekturze">uniwersalny</span>
                         <span class="dl-tag format" title="Format pakietu">.apk</span>
                     </div>
-                    <span class="filename">instaling-bot-4.3.3-android.apk</span>
-                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-android.apk">Pobierz .apk</a>
+                    <span class="filename">instaling-bot-4.4.0-android.apk</span>
+                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-android.apk">Pobierz .apk</a>
                 </div>
                 <div class="download-card" id="dl-userscript">
                     <span class="rec-badge">Zalecane dla Twojego urządzenia</span>
@@ -382,8 +382,8 @@
                         <span class="dl-tag arch" title="Architektura procesora">ARM64</span>
                         <span class="dl-tag format" title="Format pakietu">.ipa (niepodpisany)</span>
                     </div>
-                    <span class="filename">instaling-bot-4.3.3-ios.ipa</span>
-                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-ios.ipa">Pobierz .ipa</a>
+                    <span class="filename">instaling-bot-4.4.0-ios.ipa</span>
+                    <a class="btn" href="https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-ios.ipa">Pobierz .ipa</a>
                 </div>
                 <div class="download-card" id="dl-cli">
                     <span class="rec-badge">Zalecane dla Twojego urządzenia</span>
@@ -489,7 +489,7 @@
         <section class="panel" id="english" lang="en">
             <h2>English summary</h2>
             <p><strong>instaling-bot</strong> is an open-source (ISC) bot for <a href="https://instaling.pl">instaling.pl</a> vocabulary practice. It ships as a desktop app for Windows 10/11 and macOS 13+ with a bundled Chrome for Testing, an Android APK, an unsigned iOS IPA, a Safari/Firefox userscript, and a Node.js 22+ CLI for Linux, macOS and Windows. Every variant shares the same answer engine: it starts or resumes a session, answers prompts, remembers translations and can deliberately make believable mistakes for human-like behaviour.</p>
-            <p>Version 4.3.3 is a hotfix for notifications on macOS. Native Electron notifications only work in signed apps, and the installers ship unsigned, so macOS rejected them; when the native API fails the app now falls back to `osascript`, so the “session finished” banner and the daily reminder actually appear. Windows and Linux keep their native notifications. Everything from 4.3.2 still applies: the desktop password is stored only as a `password_enc` blob encrypted by `safeStorage` (Keychain on macOS, DPAPI on Windows, libsecret/kwallet on Linux), an existing plaintext entry is migrated on the first launch, the settings UI never receives the secret, and the engine gets the decrypted value through environment variables for a single run. Android, iOS and the userscript never store credentials — they keep the normal, persistent website session. Earlier releases aligned the platforms: three random pause ranges (think, review after a mistake/new word, quick review after a correct answer), a week/month/year/all statistics panel everywhere, a “restore defaults” button in every interface, a reminder-frequency dropdown on mobile, and a reload-safe between-word transition. On iOS a single classic “Gotowe”/“Done” button floats above the number pad, and Android uses the same compact controls. The iOS IPA is unsigned and needs SideStore/AltStore with a 7-day refresh on a free Apple ID; the Safari userscript is the easiest iPhone/iPad path. Mobile sessions run only while the app or tab is open.</p>
+            <p>Version 4.4.0 adds a **weekly session goal** on desktop, Android and iOS (`reminder.weekly_goal`, default 0 = off): sessions are counted Monday–Sunday, and once the goal is met reminders go quiet until the next Monday, with the progress shown in the UI. On iOS the login page now opens a **native sheet** with the classic Email/login and Password fields and the clean “Gotowe”/“Done” accessory, then fills the website form. Mobile also no longer mistakes the “get ready”/intro page (with **Kontynuuj**) for the end of the session, and the userscript dropped its reminder banner — reminders only worked while the tab was open. Everything earlier still applies: the desktop password is stored only as a `password_enc` blob encrypted by `safeStorage` (Keychain on macOS, DPAPI on Windows, libsecret/kwallet on Linux), macOS notifications fall back to `osascript` on unsigned builds, Android/iOS/the userscript never store credentials and reuse the persistent website session, and all platforms share three random pause ranges, a week/month/year/all statistics panel and a “restore defaults” action. The iOS IPA is unsigned and needs SideStore/AltStore with a 7-day refresh on a free Apple ID; the Safari userscript is the easiest iPhone/iPad path. Mobile sessions run only while the app or tab is open.</p>
             <p>Read the <a href="https://github.com/bmonekkk/instaling-bot/blob/master/README.en.md">English README</a>, browse the <a href="https://github.com/bmonekkk/instaling-bot/wiki">wiki</a> or ask in <a href="https://github.com/bmonekkk/instaling-bot/discussions">Discussions</a>.</p>
         </section>
 
@@ -505,7 +505,7 @@
 
     <div class="statusbar">
         <span>Gotowe</span>
-        <span>v4.3.3 · Windows · macOS · Android · iOS · Linux</span>
+        <span>v4.4.0 · Windows · macOS · Android · iOS · Linux</span>
     </div>
 </div>
 
@@ -544,11 +544,11 @@
         // label, download URL (or in-page anchor) and the install tutorial to
         // scroll to after the click for each detected platform.
         var HERO = {
-            win: ['Pobierz dla Windows (.exe)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-setup-win64.exe', '#install-desktop'],
-            'mac-arm64': ['Pobierz dla macOS ARM64 (.pkg)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-macos-arm64.pkg', '#install-desktop'],
-            'mac-x64': ['Pobierz dla macOS Intel (.pkg)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-macos-x64.pkg', '#install-desktop'],
-            mac: ['Pobierz dla macOS ARM64 (.pkg)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-macos-arm64.pkg', '#install-desktop'],
-            android: ['Pobierz dla Android (.apk)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.3.3/instaling-bot-4.3.3-android.apk', '#mobile'],
+            win: ['Pobierz dla Windows (.exe)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-setup-win64.exe', '#install-desktop'],
+            'mac-arm64': ['Pobierz dla macOS ARM64 (.pkg)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-macos-arm64.pkg', '#install-desktop'],
+            'mac-x64': ['Pobierz dla macOS Intel (.pkg)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-macos-x64.pkg', '#install-desktop'],
+            mac: ['Pobierz dla macOS ARM64 (.pkg)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-macos-arm64.pkg', '#install-desktop'],
+            android: ['Pobierz dla Android (.apk)', 'https://github.com/bmonekkk/instaling-bot/releases/download/v4.4.0/instaling-bot-4.4.0-android.apk', '#mobile'],
             iphone: ['Pobierz dla iPhone (userscript)', 'https://github.com/bmonekkk/instaling-bot/releases/latest/download/instaling-bot.user.js', '#mobile'],
             ipad: ['Pobierz dla iPad (userscript)', 'https://github.com/bmonekkk/instaling-bot/releases/latest/download/instaling-bot.user.js', '#mobile'],
             linux: ['Zobacz instalację CLI', '#cli', '#cli'],

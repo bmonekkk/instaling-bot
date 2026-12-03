@@ -23,7 +23,7 @@ otwartej aplikacji lub karcie — telefon może wstrzymać WebView w tle.
 
 ## Android: APK (zalecane)
 
-1. Pobierz `instaling-bot-4.3.3-android.apk` z
+1. Pobierz `instaling-bot-4.4.0-android.apk` z
    [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest).
 2. Otwórz plik i zezwól na instalację z tego źródła.
 3. Zaloguj się na `instaling.pl` w aplikacji.
@@ -75,7 +75,7 @@ usunięte; przypomnienia i tygodniowy cel sesji są w aplikacjach desktop, Andro
 
 ## iOS: IPA dla SideStore / AltStore
 
-1. Pobierz `instaling-bot-4.3.3-ios.ipa` z najnowszego wydania.
+1. Pobierz `instaling-bot-4.4.0-ios.ipa` z najnowszego wydania.
 2. Zainstaluj [SideStore](https://sidestore.io/) lub AltStore i dodaj IPA.
 3. Zaloguj się na `instaling.pl` i naciśnij **Start**.
 

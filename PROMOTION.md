@@ -197,23 +197,24 @@ Zostaw pierwszy komentarz z detalami o silniku i odpowiadaj na pytania o regulam
 ### 4e. GitHub Discussions (ogłoszenie o wydaniu)
 
 Opublikowane: https://github.com/bmonekkk/instaling-bot/discussions/3
-Tytuł: **🎉 instaling-bot 4.3.3 — powiadomienia wreszcie działają (też na macOS)**
+Tytuł: **🎉 instaling-bot 4.4.0 — tygodniowy cel sesji i czyste logowanie na iOS**
 
-Ton jest celowo swobodny („wreszcie działa"), a treść wypunktowana: powiadomienia o końcu
-sesji i przypomnienia docierają na macOS mimo niepodpisanego builda (awaryjna ścieżka
-`osascript`), Windows i Linux bez zmian, wszystko z 4.3.2 (hasło w pęku kluczy) zostaje.
-To jedyne miejsce, gdzie opisujemy zmiany w wydaniu — posty promocyjne (4a–4d) mają
-przedstawiać projekt, a nie changelog.
+Ton jest celowo swobodny, a treść wypunktowana: tygodniowy cel sesji na desktopie,
+Androidzie i iOS (po jego osiągnięciu przypomnienia milkną do poniedziałku), natywne
+logowanie na iOS z czystym przyciskiem „Gotowe", poprawka startu sesji na telefonie i
+usunięcie przypomnień z userscriptu. Wszystko z 4.3.x (powiadomienia macOS, hasło w pęku
+kluczy) zostaje. To jedyne miejsce, gdzie opisujemy zmiany w wydaniu — posty promocyjne
+(4a–4d) mają przedstawiać projekt, a nie changelog.
 
 ### 4f. Krótkie „co nowego" — tylko do posta o wydaniu
 
-- powiadomienia o końcu sesji i przypomnienia działają też na macOS (awaryjna ścieżka `osascript` przy niepodpisanym buildzie),
-- Windows i Linux używają natywnych powiadomień bez zmian,
-- hasło desktopu szyfrowane w pęku kluczy systemu (Keychain / DPAPI / libsecret) z automatyczną migracją,
-- aplikacje mobilne i userscript nigdy nie zapisują hasła,
-- iOS startuje, „Gotowe" jako unoszący się przycisk, Android jak iOS,
+- tygodniowy cel sesji na desktopie, Androidzie i iOS (poniedziałek–niedziela, 0 = wyłączony),
+- po osiągnięciu celu przypomnienia milkną do poniedziałku, a interfejs pokazuje postęp,
+- natywne logowanie na iOS: klasyczne pola Email/login i Hasło z czystym przyciskiem „Gotowe",
+- userscript bez przypomnień (działały tylko przy otwartej karcie),
+- poprawka: strona „przygotuj się" z „Kontynuuj" nie jest już mylona z końcem sesji,
+- powiadomienia macOS i hasło w pęku kluczy (z 4.3.x) bez zmian,
 - jeden silnik na desktop, Androida, iOS, userscript i CLI,
-- statystyki tygodnia/miesiąca/roku i przypomnienia na każdej platformie,
 - strona wykrywa system i na macOS przewija do instrukcji instalacji,
 - bez backendu i bez telemetrii.
 

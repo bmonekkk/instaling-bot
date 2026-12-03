@@ -3,8 +3,7 @@
 Bot do automatycznego rozwiązywania słówek na [instaling.pl](https://instaling.pl) —
 aplikacja desktopowa dla Windows i macOS, APK/IPA na telefon oraz CLI dla Linuksa i terminala.
 
-**Wersja:** 4.3.3 — powiadomienia działają też na macOS
-**W przygotowaniu:** tygodniowy cel sesji (desktop / Android / iOS), natywne logowanie na iOS i usunięcie przypomnień z userscriptu
+**Wersja:** 4.4.0 — tygodniowy cel sesji i natywne logowanie na iOS
 **Strona projektu:** https://bmonekkk.github.io/instaling-bot/ — bez trackerów, ciasteczek i skryptów analitycznych
 **Wydania:** https://github.com/bmonekkk/instaling-bot/releases
 **Dyskusje:** https://github.com/bmonekkk/instaling-bot/discussions

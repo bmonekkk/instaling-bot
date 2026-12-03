@@ -19,17 +19,19 @@ Bot do automatycznego rozwiązywania słówek na [instaling.pl](https://instalin
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 [![Discussions](https://img.shields.io/github/discussions/bmonekkk/instaling-bot?label=discussions)](https://github.com/bmonekkk/instaling-bot/discussions)
 
-Aktualna wersja (**4.3.3**) to poprawka powiadomień na macOS — o końcu sesji i przypomnieniach dowiesz się także wtedy, gdy okno jest ukryte:
+Aktualna wersja (**4.4.0**) dodaje tygodniowy cel sesji i natywne logowanie na iOS:
 
 - 🖥️ **desktop** dla Windows i macOS: GUI, live log, statystyki i wbudowany Chrome,
-- 🔔 **powiadomienia działają też na macOS**: niepodpisana aplikacja nie może użyć natywnego API, więc bot wysyła banner awaryjną ścieżką (`osascript`); Windows i Linux bez zmian,
+- 🎯 **tygodniowy cel sesji** (desktop, Android, iOS): ustawiasz, ile sesji potrzebujesz w tygodniu (poniedziałek–niedziela); po osiągnięciu celu przypomnienia milkną do poniedziałku, a interfejs pokazuje postęp (`3/3`),
+- 🍏 **natywne logowanie na iOS**: strona logowania to formularz www, więc aplikacja otwiera klasyczne pola Email/login i Hasło z czystym przyciskiem **Gotowe**,
+- 📱 **poprawka startu sesji na telefonie**: strona „przygotuj się” z przyciskiem **Kontynuuj** nie jest już mylona z końcem sesji,
 - 🔐 **hasło w pęku kluczy systemu**: `Config.json` przechowuje tylko zaszyfrowany blob (`safeStorage`), a stary jawny wpis jest migrowany przy pierwszym uruchomieniu,
 - 📱 **Android APK** i **iOS**: wspólny silnik, interfejs PL/EN, ustawienia sesji, statystyki i konfigurowalne przypomnienia,
-- 🌐 **userscript** dla Safari na iOS/iPadOS oraz Firefoksa na Androidzie, z trwałym panelem ustawień,
+- 🌐 **userscript** dla Safari na iOS/iPadOS oraz Firefoksa na Androidzie, z trwałym panelem ustawień (bez przypomnień),
 - ⌨️ pełnoprawne **CLI** dla Linuksa i terminala, instalowane jedną komendą `curl`,
 - 🧠 humanizację pisania: losowe opóźnienia, mikro-pauzy, literówki poprawiane backspace'em i trzy rodzaje celowych błędów, a do tego **pauzę na pomyślenie** przed wpisaniem tłumaczenia i **pauzę na przeczytanie wyniku** przed „dalej".
 
-Wersja 4.3.3 naprawia powiadomienia na macOS. Natywne powiadomienia Electron korzystają z systemowego API, które odrzuca niepodpisane aplikacje — `Notification.show()` kończyło się błędem („UNErrorDomain error 1"), więc banner nigdy się nie pojawiał mimo włączonej opcji. Instalatory są niepodpisane (celowo, bez certyfikatu Apple), dlatego bot wykrywa ten błąd i wysyła komunikat awaryjną ścieżką przez `osascript`, którą system dostarcza. Obejmuje to powiadomienie o końcu sesji i codzienne przypomnienie. Windows i Linux nadal używają natywnego API (na Windowsie ustawiamy `AppUserModelId`), a podpisane buildy zachowują klikalne powiadomienie. Wszystko z 4.3.2 (hasło w pęku kluczy), 4.3.1 (iOS 26, „Gotowe", Android jak iOS) i 4.3.0 (trzy zakresy pauz) działa jak dotąd.
+Wersja 4.4.0 dodaje **tygodniowy cel sesji** na desktopie, Androidzie i iOS: liczone są sesje od poniedziałku do niedzieli, a po osiągnięciu celu przypomnienia nie wracają do poniedziałku (`0` wyłącza cel). Na iOS strona logowania otwiera **natywny arkusz** z polami Email/login i Hasło oraz czystym przyciskiem „Gotowe”; „Zaloguj” wypełnia formularz strony. Mobile nie myli już strony „przygotuj się” (z przyciskiem **Kontynuuj**) z końcem sesji, a userscript stracił banner przypomnień — i tak działały tylko przy otwartej karcie. Wszystko z 4.3.3 (powiadomienia macOS), 4.3.2 (hasło w pęku kluczy), 4.3.1 i 4.3.0 (trzy zakresy pauz) działa jak dotąd.
 
 Open source, licencja ISC.
 
@@ -70,9 +72,9 @@ Powiadomienie o zakończeniu sesji jest domyślnie włączone i pojawia się tyl
 
 Pobierz instalator z [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest):
 
-- **Windows:** `instaling-bot-4.3.3-setup-win64.exe` (NSIS, x64)
-- **macOS Apple Silicon:** `instaling-bot-4.3.3-macos-arm64.pkg`
-- **macOS Intel:** `instaling-bot-4.3.3-macos-x64.pkg`
+- **Windows:** `instaling-bot-4.4.0-setup-win64.exe` (NSIS, x64)
+- **macOS Apple Silicon:** `instaling-bot-4.4.0-macos-arm64.pkg`
+- **macOS Intel:** `instaling-bot-4.4.0-macos-x64.pkg`
 
 Instalator desktopowy zawiera własną przeglądarkę Chrome for Testing. Nie trzeba instalować Node.js ani Chrome.
 
@@ -153,7 +155,7 @@ Wersja 4.3.1 uporządkowała też tempo pracy na telefonie: bot myśli przed pis
 
 ### 🤖 Android: APK (zalecane)
 
-1. Pobierz `instaling-bot-4.3.3-android.apk` z [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest).
+1. Pobierz `instaling-bot-4.4.0-android.apk` z [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest).
 2. Otwórz plik na telefonie i zezwól na instalację z tego źródła (Android zapyta raz).
 3. Uruchom **instaling-bot**, zaloguj się na `instaling.pl` w oknie aplikacji.
 4. Wejdź na stronę nauki i naciśnij **Start** na górnym pasku.
@@ -183,7 +185,7 @@ Panel userscriptu ma Start/Stop, PL/EN, licznik odpowiedzi, przełączany **pane
 
 Dla osób, które wolą osobną aplikację:
 
-1. Pobierz `instaling-bot-4.3.3-ios.ipa` z najnowszego wydania.
+1. Pobierz `instaling-bot-4.4.0-ios.ipa` z najnowszego wydania.
 2. Zainstaluj [SideStore](https://sidestore.io/) lub AltStore i dodaj plik IPA.
 3. Zaloguj się na `instaling.pl` w aplikacji i naciśnij **Start**.
 
@@ -418,7 +420,7 @@ APK release buduje `./gradlew :app:assembleRelease`; bez sekretów `ANDROID_KEYS
 
 ## 📦 Ostatnie zmiany
 
-### W przygotowaniu — tygodniowy cel sesji
+### 4.4.0 — 2026-12-03
 
 - 🎯 **Tygodniowy cel sesji** na desktopie, Androidzie i iOS. Ustawiasz, ile sesji potrzebujesz w tygodniu (poniedziałek–niedziela); po osiągnięciu celu przypomnienia milkną do poniedziałku. `0` wyłącza cel.
 - 📊 **Postęp w interfejsie.** Panel ustawień i pasek statystyk pokazują np. „3/3 w tym tygodniu”.

@@ -19,17 +19,19 @@ A bot that automatically solves vocabulary exercises on [instaling.pl](https://i
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 [![Discussions](https://img.shields.io/github/discussions/bmonekkk/instaling-bot?label=discussions)](https://github.com/bmonekkk/instaling-bot/discussions)
 
-The current version (**4.3.3**) is a notification hotfix for macOS — you are now told when a session ends and when a reminder is due even if the window is hidden:
+The current version (**4.4.0**) adds a weekly session goal and native iOS login:
 
 - 🖥️ **desktop** for Windows and macOS: GUI, live log, statistics and a bundled Chrome,
-- 🔔 **notifications work on macOS too**: an unsigned build cannot use the native API, so the app sends the banner through a fallback (`osascript`); Windows and Linux are unchanged,
+- 🎯 **weekly session goal** (desktop, Android, iOS): set how many sessions you need per week (Monday–Sunday); once the goal is met reminders go quiet until Monday, and the UI shows progress (`3/3`),
+- 🍏 **native login on iOS**: the login page is a web form, so the app opens classic Email/login and Password fields with the clean **Done** accessory,
+- 📱 **mobile session-start fix**: a "get ready" page with **Continue** is no longer mistaken for the end of the session,
 - 🔐 **password in the OS keychain**: `Config.json` keeps only an encrypted blob (`safeStorage`), and an existing plaintext entry is migrated on the first launch,
 - 📱 **Android APK** and **iOS**: one shared engine, PL/EN interface, session settings, statistics and configurable reminders,
-- 🌐 **userscript** for Safari on iOS/iPadOS and Firefox on Android, with a persistent settings panel,
+- 🌐 **userscript** for Safari on iOS/iPadOS and Firefox on Android, with a persistent settings panel (no reminders),
 - ⌨️ a full **CLI** for Linux and the terminal, installed with a single `curl` command,
 - 🧠 human-like typing: random delays, micro-pauses, typos fixed with backspace and three kinds of deliberate mistakes, plus a **thinking pause** before typing the translation and a **review pause** before "next".
 
-Version 4.3.3 fixes notifications on macOS. Native Electron notifications use the system API, which refuses unsigned apps — `Notification.show()` failed with "UNErrorDomain error 1", so the banner never appeared even with the option enabled. The installers are deliberately unsigned (no Apple certificate), so the app detects that failure and re-sends the message through `osascript`, which the system delivers. This covers both the session-finished notification and the daily reminder. Windows and Linux keep the native API (Windows sets `AppUserModelId`), and signed builds keep the native, clickable notification. Everything from 4.3.2 (keychain password), 4.3.1 (iOS 26, "Done", Android like iOS) and 4.3.0 (three timing ranges) still applies.
+Version 4.4.0 adds a **weekly session goal** on desktop, Android and iOS: sessions are counted Monday–Sunday, and once the goal is met reminders stay quiet until Monday (`0` disables it). On iOS the login page opens a **native sheet** with Email/login and Password fields and the clean "Done" accessory; "Log in" fills the website form. Mobile no longer mistakes the "get ready" page (with **Continue**) for the end of the session, and the userscript dropped its reminder banner — reminders only worked while the tab was open. Everything from 4.3.3 (macOS notifications), 4.3.2 (keychain password), 4.3.1 and 4.3.0 (three timing ranges) still applies.
 
 Open source, ISC license.
 
@@ -70,9 +72,9 @@ The session-finished notification is on by default and appears only when the win
 
 Download an installer from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest):
 
-- **Windows:** `instaling-bot-4.3.3-setup-win64.exe` (NSIS, x64)
-- **macOS Apple Silicon:** `instaling-bot-4.3.3-macos-arm64.pkg`
-- **macOS Intel:** `instaling-bot-4.3.3-macos-x64.pkg`
+- **Windows:** `instaling-bot-4.4.0-setup-win64.exe` (NSIS, x64)
+- **macOS Apple Silicon:** `instaling-bot-4.4.0-macos-arm64.pkg`
+- **macOS Intel:** `instaling-bot-4.4.0-macos-x64.pkg`
 
 The desktop installer includes its own Chrome for Testing browser. You do not need to install Node.js or Chrome.
 
@@ -153,7 +155,7 @@ Version 4.3.1 reworked the timing on the phone too: the bot thinks before typing
 
 ### 🤖 Android: APK (recommended)
 
-1. Download `instaling-bot-4.3.3-android.apk` from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest).
+1. Download `instaling-bot-4.4.0-android.apk` from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest).
 2. Open the file and allow installation from this source when Android asks.
 3. Launch **instaling-bot** and sign in to `instaling.pl` in the app window.
 4. Open the learning page and press **Start** in the top bar.
@@ -183,7 +185,7 @@ The panel has Start/Stop, PL/EN, an answer counter, a toggleable **statistics pa
 
 For people who prefer a separate app:
 
-1. Download `instaling-bot-4.3.3-ios.ipa` from the latest release.
+1. Download `instaling-bot-4.4.0-ios.ipa` from the latest release.
 2. Install [SideStore](https://sidestore.io/) or AltStore and add the IPA.
 3. Sign in to `instaling.pl` in the app and press **Start**.
 
@@ -418,7 +420,7 @@ A release APK is built with `./gradlew :app:assembleRelease`; without the `ANDRO
 
 ## 📦 Recent changes
 
-### Upcoming — weekly session goal
+### 4.4.0 — 2026-12-03
 
 - 🎯 **Weekly session goal** on desktop, Android and iOS. Set how many sessions you need per week (Monday–Sunday); once the goal is met, reminders go quiet until Monday. `0` disables it.
 - 📊 **Progress in the UI.** The settings panel and the stats line show e.g. "3/3 this week".

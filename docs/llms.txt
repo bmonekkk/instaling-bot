@@ -22,11 +22,15 @@ resumes a session, reads each prompt, answers with a configurable accuracy, reme
 translations and can make believable mistakes (empty field, different translation or a
 typo) for human-like behaviour. Everything runs locally; there is no backend or telemetry.
 
-Version 4.3.3 is a hotfix for notifications on macOS. Native Electron notifications only
-work in signed apps, and the installers ship unsigned, so macOS rejected them; when the
-native API fails the desktop app now falls back to `osascript`, so the "session finished"
-banner and the daily reminder actually appear. Windows and Linux keep their native
-notifications. Version 4.3.2 added desktop password encryption: `Config.json` keeps only a
+Version 4.4.0 adds a weekly session goal on desktop, Android and iOS
+(`reminder.weekly_goal`, default 0 = off): sessions are counted Monday–Sunday, and once the
+goal is met reminders go quiet until the next Monday, with the progress shown in the UI. On
+iOS the login page opens a native sheet with the classic Email/login and Password fields and
+the clean "Gotowe"/"Done" accessory, then fills the website form. Mobile no longer mistakes
+the "get ready" page for the end of the session, and the userscript dropped its reminder
+banner (reminders only worked while the tab was open). Version 4.3.3 fixed macOS
+notifications (unsigned builds fall back to `osascript`), and 4.3.2 added desktop password
+encryption: `Config.json` keeps only a
 `password_enc` blob encrypted by Electron `safeStorage` (Keychain on macOS, DPAPI on
 Windows, libsecret/kwallet on Linux); an existing plaintext entry is migrated on the first
 launch. The settings UI never receives the secret, and the engine gets the decrypted value
@@ -78,10 +82,10 @@ tray mode and hidden background sessions.
 
 ## Install
 
-- Windows: `instaling-bot-4.3.3-setup-win64.exe` from the latest release.
-- macOS: `instaling-bot-4.3.3-macos-arm64.pkg` or `instaling-bot-4.3.3-macos-x64.pkg`.
-- Android: `instaling-bot-4.3.3-android.apk`.
-- iOS: `instaling-bot-4.3.3-ios.ipa` (SideStore/AltStore) or `instaling-bot.user.js`.
+- Windows: `instaling-bot-4.4.0-setup-win64.exe` from the latest release.
+- macOS: `instaling-bot-4.4.0-macos-arm64.pkg` or `instaling-bot-4.4.0-macos-x64.pkg`.
+- Android: `instaling-bot-4.4.0-android.apk`.
+- iOS: `instaling-bot-4.4.0-ios.ipa` (SideStore/AltStore) or `instaling-bot.user.js`.
 - Linux / terminal: `curl -fsSL https://raw.githubusercontent.com/bmonekkk/instaling-bot/master/install.sh | bash`
 
 ## Notes

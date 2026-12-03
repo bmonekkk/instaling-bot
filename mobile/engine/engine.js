@@ -283,7 +283,7 @@ function createEngine({
     onEvent = () => {},
     language = 'pl',
     config: initialConfig = {},
-    version = '4.3.3'
+    version = '4.4.0'
 } = {}) {
     const state = {
         version,
