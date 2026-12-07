@@ -619,3 +619,88 @@ test('mobile engine clicks continue on a get-ready page instead of finishing', a
     assert.equal(state.correct, 1);
     dom.window.close();
 });
+
+test('mobile engine skips the premium "possible word" upsell after a marketing new word', async () => {
+    // Regression: a marketing new word shows #possible_word_page instead of the
+    // revealed answer. The bot used to wait for #next_word and fail; it must
+    // click "Pomiń" and keep going.
+    const dom = new JSDOM(`<!doctype html><html><body>
+        <div id="learning_page">
+            <div id="question">
+                <div class="usage_example">I have a cat.</div>
+                <div class="translations">kot</div>
+            </div>
+            <input id="answer" type="text">
+            <div id="new_word_form">
+                <button id="know_new">Znam</button>
+                <button id="dont_know_new">Nie znam</button>
+            </div>
+        </div>
+        <div id="possible_word_page" style="display: none">
+            <div>Robisz świetne postępy! Odblokuj tę funkcję z kontem premium.</div>
+            <button id="skip">Pomiń</button>
+        </div>
+    </body></html>`, {url: 'https://instaling.pl/learning'});
+
+    globalThis.window = dom.window;
+    globalThis.document = dom.window.document;
+    globalThis.Event = dom.window.Event;
+    globalThis.KeyboardEvent = dom.window.KeyboardEvent;
+    globalThis.MouseEvent = dom.window.MouseEvent;
+    globalThis.PointerEvent = dom.window.PointerEvent ?? dom.window.MouseEvent;
+    globalThis.HTMLInputElement = dom.window.HTMLInputElement;
+    globalThis.HTMLTextAreaElement = dom.window.HTMLTextAreaElement;
+    globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+    dom.window.Element.prototype.getClientRects = () => [{width: 100, height: 20}];
+    dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+
+    const doc = dom.window.document;
+    const upsell = doc.querySelector('#possible_word_page');
+
+    doc.querySelector('#dont_know_new').addEventListener('click', () => {
+        doc.querySelector('#learning_page').style.display = 'none';
+        upsell.style.display = 'block';
+    });
+
+    doc.querySelector('#skip').addEventListener('click', () => {
+        upsell.style.display = 'none';
+        doc.body.innerHTML = `
+            <div class="usage_example">I have a cat.</div>
+            <div class="translations">kot</div>
+            <input id="answer" type="text">
+            <button id="check">Sprawdź</button>
+            <button id="next_word" hidden>Dalej</button>
+            <div id="word" hidden></div>`;
+        const check = doc.querySelector('#check');
+        const next = doc.querySelector('#next_word');
+        check.addEventListener('click', () => {
+            doc.querySelector('#word').textContent = 'cat';
+            doc.querySelector('#word').hidden = false;
+            next.hidden = false;
+        });
+        next.addEventListener('click', () => {
+            doc.body.innerHTML = '<p>Koniec sesji. Gratulacje!</p>';
+        });
+    });
+
+    const storage = memoryStorage({
+        savedWords: [{polish: 'kot', english: 'cat', sentence: 'I have a cat.'}]
+    });
+    const events = [];
+    const engine = createEngine({
+        storage,
+        config: fastConfig,
+        language: 'pl',
+        onEvent: event => events.push(event)
+    });
+
+    await engine.start();
+    const state = await waitForStatus(engine, 'finished', 30000);
+
+    assert.equal(state.status, 'finished', state.lastError);
+    assert.equal(state.newWords, 1);
+    assert.equal(state.answers, 1);
+    assert.equal(state.correct, 1);
+    assert.ok(events.some(event => event.type === 'log' && /premium/i.test(event.message)));
+    dom.window.close();
+});

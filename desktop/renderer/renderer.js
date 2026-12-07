@@ -414,7 +414,7 @@ async function loadState() {
         fillForm(state.config ?? {});
         applyBotState(state.bot);
         refreshWeeklyProgress();
-        const version = state.version ? `v${state.version}` : 'v4.4.0';
+        const version = state.version ? `v${state.version}` : 'v4.4.1';
         els.titleVersion.textContent = version;
         els.footerVersion.textContent = version;
         document.title = `instaling-bot ${version}`;

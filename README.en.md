@@ -19,11 +19,12 @@ A bot that automatically solves vocabulary exercises on [instaling.pl](https://i
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 [![Discussions](https://img.shields.io/github/discussions/bmonekkk/instaling-bot?label=discussions)](https://github.com/bmonekkk/instaling-bot/discussions)
 
-The current version (**4.4.0**) adds a weekly session goal and native iOS login:
+The current version (**4.4.1**) adds a weekly session goal, native iOS login and skips the premium upsell:
 
 - 🖥️ **desktop** for Windows and macOS: GUI, live log, statistics and a bundled Chrome,
 - 🎯 **weekly session goal** (desktop, Android, iOS): set how many sessions you need per week (Monday–Sunday); once the goal is met reminders go quiet until Monday, and the UI shows progress (`3/3`),
 - 🍏 **native login on iOS**: the login page is a web form, so the app opens classic Email/login and Password fields with the clean **Done** accessory,
+- 🛡️ **premium upsell handled**: the new "extra words" page with only a **Skip** button is dismissed automatically on desktop, Android and iOS,
 - 📱 **mobile session-start fix**: a "get ready" page with **Continue** is no longer mistaken for the end of the session,
 - 🔐 **password in the OS keychain**: `Config.json` keeps only an encrypted blob (`safeStorage`), and an existing plaintext entry is migrated on the first launch,
 - 📱 **Android APK** and **iOS**: one shared engine, PL/EN interface, session settings, statistics and configurable reminders,
@@ -31,7 +32,7 @@ The current version (**4.4.0**) adds a weekly session goal and native iOS login:
 - ⌨️ a full **CLI** for Linux and the terminal, installed with a single `curl` command,
 - 🧠 human-like typing: random delays, micro-pauses, typos fixed with backspace and three kinds of deliberate mistakes, plus a **thinking pause** before typing the translation and a **review pause** before "next".
 
-Version 4.4.0 adds a **weekly session goal** on desktop, Android and iOS: sessions are counted Monday–Sunday, and once the goal is met reminders stay quiet until Monday (`0` disables it). On iOS the login page opens a **native sheet** with Email/login and Password fields and the clean "Done" accessory; "Log in" fills the website form. Mobile no longer mistakes the "get ready" page (with **Continue**) for the end of the session, and the userscript dropped its reminder banner — reminders only worked while the tab was open. Everything from 4.3.3 (macOS notifications), 4.3.2 (keychain password), 4.3.1 and 4.3.0 (three timing ranges) still applies.
+Version 4.4.1 fixes a stop on the new **premium** page ("extra words"): instead of the answer, instaling.pl shows an ad with only a **Skip** button, so the bot waited for "Next" and failed. It now detects that page, clicks **Skip** and continues. Everything from 4.4.0 (weekly session goal, native iOS login, session-start fix, userscript without reminders) and 4.3.x (macOS notifications, keychain password) still applies.
 
 Open source, ISC license.
 
@@ -72,9 +73,9 @@ The session-finished notification is on by default and appears only when the win
 
 Download an installer from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest):
 
-- **Windows:** `instaling-bot-4.4.0-setup-win64.exe` (NSIS, x64)
-- **macOS Apple Silicon:** `instaling-bot-4.4.0-macos-arm64.pkg`
-- **macOS Intel:** `instaling-bot-4.4.0-macos-x64.pkg`
+- **Windows:** `instaling-bot-4.4.1-setup-win64.exe` (NSIS, x64)
+- **macOS Apple Silicon:** `instaling-bot-4.4.1-macos-arm64.pkg`
+- **macOS Intel:** `instaling-bot-4.4.1-macos-x64.pkg`
 
 The desktop installer includes its own Chrome for Testing browser. You do not need to install Node.js or Chrome.
 
@@ -155,7 +156,7 @@ Version 4.3.1 reworked the timing on the phone too: the bot thinks before typing
 
 ### 🤖 Android: APK (recommended)
 
-1. Download `instaling-bot-4.4.0-android.apk` from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest).
+1. Download `instaling-bot-4.4.1-android.apk` from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest).
 2. Open the file and allow installation from this source when Android asks.
 3. Launch **instaling-bot** and sign in to `instaling.pl` in the app window.
 4. Open the learning page and press **Start** in the top bar.
@@ -185,7 +186,7 @@ The panel has Start/Stop, PL/EN, an answer counter, a toggleable **statistics pa
 
 For people who prefer a separate app:
 
-1. Download `instaling-bot-4.4.0-ios.ipa` from the latest release.
+1. Download `instaling-bot-4.4.1-ios.ipa` from the latest release.
 2. Install [SideStore](https://sidestore.io/) or AltStore and add the IPA.
 3. Sign in to `instaling.pl` in the app and press **Start**.
 
@@ -419,6 +420,11 @@ A release APK is built with `./gradlew :app:assembleRelease`; without the `ANDRO
 
 
 ## 📦 Recent changes
+
+### 4.4.1 — 2026-12-07
+
+- 🛡️ **The premium upsell no longer stops the bot.** instaling.pl now sometimes shows an "extra words" page with only a **Skip** button instead of the answer for a new word. Desktop/CLI waited for "Next" and failed with `None of the selectors appeared in 15000ms: #next_word…`, and the mobile engine stalled on the same page. All platforms now click **Skip** and carry on.
+- 🔢 **Version `4.4.1`** (userscript `4.4.1`, iOS 4.4.1 / 40401).
 
 ### 4.4.0 — 2026-12-03
 

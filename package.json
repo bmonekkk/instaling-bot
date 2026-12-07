@@ -1,7 +1,7 @@
 {
   "name": "instaling-bot",
-  "version": "4.4.0",
-  "userscriptVersion": "4.4.0",
+  "version": "4.4.1",
+  "userscriptVersion": "4.4.1",
   "description": "Desktop app, CLI and mobile shells for practising vocabulary on instaling.pl (educational automation project)",
   "main": "desktop/main.js",
   "scripts": {

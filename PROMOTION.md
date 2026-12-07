@@ -197,25 +197,24 @@ Zostaw pierwszy komentarz z detalami o silniku i odpowiadaj na pytania o regulam
 ### 4e. GitHub Discussions (ogłoszenie o wydaniu)
 
 Opublikowane: https://github.com/bmonekkk/instaling-bot/discussions/3
-Tytuł: **🎉 instaling-bot 4.4.0 — tygodniowy cel sesji i czyste logowanie na iOS**
+Tytuł: **🛠️ instaling-bot 4.4.1 — reklama premium już nie zatrzymuje bota**
 
-Ton jest celowo swobodny, a treść wypunktowana: tygodniowy cel sesji na desktopie,
-Androidzie i iOS (po jego osiągnięciu przypomnienia milkną do poniedziałku), natywne
-logowanie na iOS z czystym przyciskiem „Gotowe", poprawka startu sesji na telefonie i
-usunięcie przypomnień z userscriptu. Wszystko z 4.3.x (powiadomienia macOS, hasło w pęku
-kluczy) zostaje. To jedyne miejsce, gdzie opisujemy zmiany w wydaniu — posty promocyjne
+Ton jest celowo swobodny, a treść wypunktowana: nowa strona „Dodatkowe słówka” z samym
+przyciskiem **Pomiń** (reklama konta premium) była pokazywana zamiast wyniku nowego słówka,
+przez co bot czekał na „Następne” i kończył błędem. 4.4.1 wykrywa ją i klika **Pomiń** na
+desktopie, Androidzie i iOS. Reszta z 4.4.0 (tygodniowy cel sesji, natywne logowanie na iOS,
+poprawka startu sesji, userscript bez przypomnień) i z 4.3.x (powiadomienia macOS, hasło w
+pęku kluczy) zostaje. To jedyne miejsce, gdzie opisujemy zmiany w wydaniu — posty promocyjne
 (4a–4d) mają przedstawiać projekt, a nie changelog.
 
 ### 4f. Krótkie „co nowego" — tylko do posta o wydaniu
 
-- tygodniowy cel sesji na desktopie, Androidzie i iOS (poniedziałek–niedziela, 0 = wyłączony),
-- po osiągnięciu celu przypomnienia milkną do poniedziałku, a interfejs pokazuje postęp,
-- natywne logowanie na iOS: klasyczne pola Email/login i Hasło z czystym przyciskiem „Gotowe",
-- userscript bez przypomnień (działały tylko przy otwartej karcie),
-- poprawka: strona „przygotuj się" z „Kontynuuj" nie jest już mylona z końcem sesji,
+- poprawka: reklama premium „Dodatkowe słówka” z przyciskiem „Pomiń” nie zatrzymuje już bota,
+- dotyczy desktopu/CLI, Androida i iOS,
+- tygodniowy cel sesji i natywne logowanie na iOS (z 4.4.0) bez zmian,
+- userscript bez przypomnień, poprawka startu sesji na telefonie,
 - powiadomienia macOS i hasło w pęku kluczy (z 4.3.x) bez zmian,
 - jeden silnik na desktop, Androida, iOS, userscript i CLI,
-- strona wykrywa system i na macOS przewija do instrukcji instalacji,
 - bez backendu i bez telemetrii.
 
 ## 5. Rytm publikacji

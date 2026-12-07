@@ -33,6 +33,12 @@ const SELECTORS = {
         ...DESKTOP_SELECTORS.newWordForm,
         '#new_word_form',
         'form[name="new_word"]'
+    ],
+    possibleWordPage: [
+        ...DESKTOP_SELECTORS.possibleWordPage
+    ],
+    possibleWordSkip: [
+        ...DESKTOP_SELECTORS.possibleWordSkip
     ]
 };
 

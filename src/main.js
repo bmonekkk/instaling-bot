@@ -413,10 +413,23 @@ async function newWord(page) {
     await savePage(page, `${i}_new_word_0`);
     await clickWait(page, SELECTORS.dontKnowNew, config.delays?.check_min, config.delays?.check_max);
     await savePage(page, `${i}_new_word_1`);
+    // A "marketing" new word opens the premium upsell ("Pomiń") instead of the
+    // revealed answer. Skip it and let the main loop read the next word.
+    if (await skipPossibleWord(page)) {
+        green(`[ANSWER ${i}] Skipped the premium upsell.`);
+        return;
+    }
     // Read the revealed word like a correction before moving on.
     await reviewPause(false);
     blue(`[ANSWER ${i}] Next word!`);
     await quickClick(page, SELECTORS.nextWord);
+}
+
+async function skipPossibleWord(page, timeout = 1000) {
+    const skip = await findSelector(page, SELECTORS.possibleWordSkip, timeout);
+    if (!skip) return false;
+    await quickClick(page, skip).catch(() => {});
+    return true;
 }
 
 async function isSessionFinished(page) {

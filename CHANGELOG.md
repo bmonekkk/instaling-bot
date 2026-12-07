@@ -2,6 +2,11 @@
 
 All notable changes to this fork are documented here.
 
+## [4.4.1] - 2026-12-07
+
+### Fixed
+- **Premium "possible word" upsell no longer stops the bot.** instaling.pl now occasionally answers a "new word" with a marketing page (`#possible_word_page`) that offers extra words with a premium account and only a **Pomiń** button instead of the revealed answer. The desktop/CLI bot waited for **Następne** and failed with `None of the selectors appeared in 15000ms: #next_word…`; the mobile engine silently stalled on the same page. All platforms now detect the page, click **Pomiń** and continue with the next word.
+
 ## [4.4.0] - 2026-12-03
 
 ### Added

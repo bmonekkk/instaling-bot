@@ -1,10 +1,16 @@
-# Security audit — instaling-bot 4.4.0
+# Security audit — instaling-bot 4.4.1
 
 Scope: desktop (Electron), CLI + shared core, browser userscript, Android WebView APK,
 iOS WKWebView IPA, website, and the CI/release pipeline. This is a **self-assessment**, not
 an external penetration test, and it does **not** claim the project is fully secure. Every
 finding below is either fixed (in 4.1.0, 4.2.0, 4.2.2 or 4.3.2), mitigated by design, or
 listed as an accepted limitation.
+
+## 4.4.1 — no security-surface change
+
+4.4.1 only adds a DOM check for the premium "possible word" page (`#possible_word_page`)
+and clicks its existing "Pomiń" button. It reads no credentials, opens no new URLs, adds no
+storage or permissions, and the click is a normal in-page button press.
 
 ## 4.4.0 — no security-surface change
 
@@ -143,7 +149,7 @@ tool. They are **not** claiming to be solved.
    old `chmod 600` / ACL kept as defence in depth.
 6. **Supply chain (Low–Medium).** GitHub Actions are pinned to mutable major tags rather
    than commit SHAs; `release.yml` grants workflow-wide `contents: write`; no build
-   provenance/SBOM. Hardening planned but not done yet as of 4.4.0.
+   provenance/SBOM. Hardening planned but not done yet as of 4.4.1.
 7. **Swift is not covered by CodeQL** (JS/TS and Java/Kotlin only).
 
 ## Reproducing the checks

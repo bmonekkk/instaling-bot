@@ -283,7 +283,7 @@ function createEngine({
     onEvent = () => {},
     language = 'pl',
     config: initialConfig = {},
-    version = '4.4.0'
+    version = '4.4.1'
 } = {}) {
     const state = {
         version,
@@ -517,6 +517,9 @@ function createEngine({
             if (dontKnow) dom.click(dontKnow);
         }
         await dom.wait(randomBetween(config.delays.check_min, config.delays.check_max));
+        // A "marketing" new word opens the premium upsell ("Pomiń") instead of
+        // the revealed answer; skip it and let the next tick read the new word.
+        if (await dismissUpsell()) return;
         // A revealed new word is read like a correction, so use the longer pause.
         await dom.wait(reviewWait(false));
         const advanced = await clickFirst(SELECTORS.nextWord, 10000);
@@ -527,6 +530,20 @@ function createEngine({
             await dom.wait(transitionWait());
         }
         emit({type: 'progress'});
+    }
+
+    /**
+     * instaling.pl shows a premium "possible word" page (`#possible_word_page`)
+     * instead of the answer for marketing new words. Closes it with "Pomiń".
+     */
+    async function dismissUpsell() {
+        if (!await dom.find(SELECTORS.possibleWordPage, 250, shouldContinue)) return false;
+        const skip = await dom.find(SELECTORS.possibleWordSkip, 1000, shouldContinue);
+        if (!skip) return false;
+        log(t('log.skipUpsell'), 'warn');
+        await clickWithNav(() => dom.click(skip), transitionWait());
+        emit({type: 'progress'});
+        return true;
     }
 
     /**
@@ -713,6 +730,9 @@ function createEngine({
                 await handleNewWord();
             } else if (answerForm) {
                 await answerOne();
+            } else if (await dismissUpsell()) {
+                // The premium upsell was blocking the way; the next tick
+                // reads the word the site loaded after "Pomiń".
             } else {
                 let answeredCorrect = null;
                 if (state.pending) {

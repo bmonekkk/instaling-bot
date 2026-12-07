@@ -23,6 +23,10 @@ const SELECTORS = {
     nextWord: ['#next_word', 'button#next_word', '#skip > #next_word'],
     newWordForm: ['#new_word_form', '.new-word-form', '#new_word'],
     dontKnowNew: ['#dont_know_new', 'button#dont_know_new'],
+    // A "marketing" new word shows a premium upsell instead of the answer.
+    // The only way forward is its "Pomiń" (skip) button.
+    possibleWordPage: ['#possible_word_page'],
+    possibleWordSkip: ['#skip', '#possible_word_page #skip', '#possible_word_page button.btn-exit', '#possible_word_page button'],
     returnMain: ['#return_mainpage', 'a#return_mainpage', '#return_main_page']
 };
 
