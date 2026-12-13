@@ -29,7 +29,8 @@ weekly session goal on desktop, Android and iOS
 (`reminder.weekly_goal`, default 0 = off): sessions are counted Monday–Sunday, and once the
 goal is met reminders go quiet until the next Monday, with the progress shown in the UI. On
 iOS the login page opens a native sheet with the classic Email/login and Password fields and
-the clean "Gotowe"/"Done" accessory, then fills the website form. 4.4.1 also dismisses the
+the clean "Gotowe"/"Done" accessory, then fills the website form. The 4.4.x line also
+dismisses the
 new premium "extra words" page (a "Pomiń"/Skip button shown instead of the answer for a
 marketing new word) on desktop, Android and iOS instead of stopping. Mobile no longer
 mistakes the "get ready" page for the end of the session, and the userscript dropped its
