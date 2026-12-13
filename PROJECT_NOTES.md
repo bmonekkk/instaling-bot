@@ -401,10 +401,14 @@ Health files live at the repository root: `SECURITY.md`, `CONTRIBUTING.md`, `SUP
 - `docs/index.html` has a Polish title and description, canonical URL, `hreflang`, Open Graph
   and Twitter cards, `SoftwareApplication` + `FAQPage` JSON-LD, a favicon, an English summary
   section, `robots.txt`, `sitemap.xml` and `llms.txt` for AI crawlers.
-- `docs/social-preview.png` is the 1200x630 card used by `og:image`/`twitter:image`; it still
-  shows `v4.3.1` and should be re-rendered for 4.5.0 with the six download targets and the
-  classic window chrome. Upload it in GitHub Settings → Social preview for the
-  repository (GitHub does not read it from the repo).
+- `docs/social-preview.png` is the 1200x630 card used by `og:image`/`twitter:image`, showing
+  the `v4.5.0` window chrome, the keep-screen line and the six download targets. It is
+  re-rendered from a throwaway HTML mock screenshot; the GitHub repository settings slot is
+  still manual — upload `docs/social-preview.png` in Settings → Social preview (GitHub does
+  not read the file from the repo).
+- The card-generation mock (not committed) is a 1200x630 HTML page: navy grid background,
+  silver Win98 window with `instaling-bot.exe — v4.5.0`, the robot face redrawn as inline
+  SVG, and the READY/OK strip. Keep the palette from `docs/site.css`.
 - `scripts/submit-indexnow.sh` (`npm run indexnow`) submits the page to IndexNow, which covers
   Bing, Yandex, Seznam, Naver and other participants. Run it after a Pages deploy.
 - Google does not use IndexNow. Add the URL-prefix property
