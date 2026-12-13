@@ -19,9 +19,10 @@ A bot that automatically solves vocabulary exercises on [instaling.pl](https://i
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 [![Discussions](https://img.shields.io/github/discussions/bmonekkk/instaling-bot?label=discussions)](https://github.com/bmonekkk/instaling-bot/discussions)
 
-The current version (**4.4.1**) adds a weekly session goal, native iOS login and skips the premium upsell:
+The current version (**4.5.0**) keeps the phone screen awake during a session and adds the weekly goal, native iOS login and premium-upsell handling:
 
 - 🖥️ **desktop** for Windows and macOS: GUI, live log, statistics and a bundled Chrome,
+- 📱 **keep the screen on during a session** (Android, iOS): a new setting (off by default) blocks dimming and locking only while the bot is running,
 - 🎯 **weekly session goal** (desktop, Android, iOS): set how many sessions you need per week (Monday–Sunday); once the goal is met reminders go quiet until Monday, and the UI shows progress (`3/3`),
 - 🍏 **native login on iOS**: the login page is a web form, so the app opens classic Email/login and Password fields with the clean **Done** accessory,
 - 🛡️ **premium upsell handled**: the new "extra words" page with only a **Skip** button is dismissed automatically on desktop, Android and iOS,
@@ -32,7 +33,7 @@ The current version (**4.4.1**) adds a weekly session goal, native iOS login and
 - ⌨️ a full **CLI** for Linux and the terminal, installed with a single `curl` command,
 - 🧠 human-like typing: random delays, micro-pauses, typos fixed with backspace and three kinds of deliberate mistakes, plus a **thinking pause** before typing the translation and a **review pause** before "next".
 
-Version 4.4.1 fixes a stop on the new **premium** page ("extra words"): instead of the answer, instaling.pl shows an ad with only a **Skip** button, so the bot waited for "Next" and failed. It now detects that page, clicks **Skip** and continues. Everything from 4.4.0 (weekly session goal, native iOS login, session-start fix, userscript without reminders) and 4.3.x (macOS notifications, keychain password) still applies.
+Version 4.5.0 adds **keep screen on** on Android and iOS: enable "Keep screen on during session" in the session settings and the phone will not dim or lock while the bot works (the lock returns immediately on stop, finish or error). Everything from 4.4.x (weekly session goal, native iOS login, premium-upsell skip, session-start fix) and 4.3.x (macOS notifications, keychain password) still applies.
 
 Open source, ISC license.
 
@@ -73,9 +74,9 @@ The session-finished notification is on by default and appears only when the win
 
 Download an installer from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest):
 
-- **Windows:** `instaling-bot-4.4.1-setup-win64.exe` (NSIS, x64)
-- **macOS Apple Silicon:** `instaling-bot-4.4.1-macos-arm64.pkg`
-- **macOS Intel:** `instaling-bot-4.4.1-macos-x64.pkg`
+- **Windows:** `instaling-bot-4.5.0-setup-win64.exe` (NSIS, x64)
+- **macOS Apple Silicon:** `instaling-bot-4.5.0-macos-arm64.pkg`
+- **macOS Intel:** `instaling-bot-4.5.0-macos-x64.pkg`
 
 The desktop installer includes its own Chrome for Testing browser. You do not need to install Node.js or Chrome.
 
@@ -156,7 +157,7 @@ Version 4.3.1 reworked the timing on the phone too: the bot thinks before typing
 
 ### 🤖 Android: APK (recommended)
 
-1. Download `instaling-bot-4.4.1-android.apk` from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest).
+1. Download `instaling-bot-4.5.0-android.apk` from the [latest release](https://github.com/bmonekkk/instaling-bot/releases/latest).
 2. Open the file and allow installation from this source when Android asks.
 3. Launch **instaling-bot** and sign in to `instaling.pl` in the app window.
 4. Open the learning page and press **Start** in the top bar.
@@ -186,7 +187,7 @@ The panel has Start/Stop, PL/EN, an answer counter, a toggleable **statistics pa
 
 For people who prefer a separate app:
 
-1. Download `instaling-bot-4.4.1-ios.ipa` from the latest release.
+1. Download `instaling-bot-4.5.0-ios.ipa` from the latest release.
 2. Install [SideStore](https://sidestore.io/) or AltStore and add the IPA.
 3. Sign in to `instaling.pl` in the app and press **Start**.
 
@@ -420,6 +421,11 @@ A release APK is built with `./gradlew :app:assembleRelease`; without the `ANDRO
 
 
 ## 📦 Recent changes
+
+### 4.5.0 — 2026-12-07
+
+- 📱 **Keep the screen on during a session** on Android and iOS. A new switch in the session settings (off by default) stops the phone from dimming or locking while the bot is running; the lock returns immediately on stop, finish or error.
+- 🔢 **Version `4.5.0`** (userscript `4.5.0`, iOS 4.5.0 / 40500).
 
 ### 4.4.1 — 2026-12-07
 

@@ -19,9 +19,10 @@ Bot do automatycznego rozwiązywania słówek na [instaling.pl](https://instalin
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 [![Discussions](https://img.shields.io/github/discussions/bmonekkk/instaling-bot?label=discussions)](https://github.com/bmonekkk/instaling-bot/discussions)
 
-Aktualna wersja (**4.4.1**) dodaje tygodniowy cel sesji, natywne logowanie na iOS i omija reklamę premium:
+Aktualna wersja (**4.5.0**) dodaje opcję niegaszenia ekranu na telefonie, tygodniowy cel sesji i natywne logowanie na iOS:
 
 - 🖥️ **desktop** dla Windows i macOS: GUI, live log, statystyki i wbudowany Chrome,
+- 📱 **nie wygaszaj ekranu podczas sesji** (Android, iOS): nowa opcja w ustawieniach (domyślnie wyłączona) blokuje wygaszanie i blokadę ekranu tylko wtedy, gdy bot pracuje,
 - 🎯 **tygodniowy cel sesji** (desktop, Android, iOS): ustawiasz, ile sesji potrzebujesz w tygodniu (poniedziałek–niedziela); po osiągnięciu celu przypomnienia milkną do poniedziałku, a interfejs pokazuje postęp (`3/3`),
 - 🍏 **natywne logowanie na iOS**: strona logowania to formularz www, więc aplikacja otwiera klasyczne pola Email/login i Hasło z czystym przyciskiem **Gotowe**,
 - 🛡️ **odporność na reklamę konta premium**: nowa strona „Dodatkowe słówka” z przyciskiem **Pomiń** jest automatycznie pomijana na desktopie, Androidzie i iOS,
@@ -32,7 +33,7 @@ Aktualna wersja (**4.4.1**) dodaje tygodniowy cel sesji, natywne logowanie na iO
 - ⌨️ pełnoprawne **CLI** dla Linuksa i terminala, instalowane jedną komendą `curl`,
 - 🧠 humanizację pisania: losowe opóźnienia, mikro-pauzy, literówki poprawiane backspace'em i trzy rodzaje celowych błędów, a do tego **pauzę na pomyślenie** przed wpisaniem tłumaczenia i **pauzę na przeczytanie wyniku** przed „dalej".
 
-Wersja 4.4.1 naprawia zatrzymanie na nowej stronie **premium** („Dodatkowe słówka”): zamiast pola odpowiedzi instaling.pl pokazuje reklamę z samym przyciskiem **Pomiń**, więc bot czekał na „Następne” i kończył błędem. Teraz wykrywa tę stronę, klika **Pomiń** i kontynuuje. Wszystko z 4.4.0 (tygodniowy cel sesji, natywne logowanie na iOS, poprawka startu sesji, userscript bez przypomnień) oraz 4.3.x (powiadomienia macOS, hasło w pęku kluczy) działa jak dotąd.
+Wersja 4.5.0 dodaje **niegaszenie ekranu** na Androidzie i iOS — w ustawieniach sesji włączasz „Nie wygaszaj ekranu podczas sesji”, a telefon nie gaśnie, dopóki bot pracuje (po Stopie, końcu sesji lub błędzie blokada wraca od razu). Wszystko z 4.4.x (tygodniowy cel sesji, natywne logowanie na iOS, pomijanie reklamy premium, poprawka startu sesji) oraz 4.3.x (powiadomienia macOS, hasło w pęku kluczy) działa jak dotąd.
 
 Open source, licencja ISC.
 
@@ -73,9 +74,9 @@ Powiadomienie o zakończeniu sesji jest domyślnie włączone i pojawia się tyl
 
 Pobierz instalator z [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest):
 
-- **Windows:** `instaling-bot-4.4.1-setup-win64.exe` (NSIS, x64)
-- **macOS Apple Silicon:** `instaling-bot-4.4.1-macos-arm64.pkg`
-- **macOS Intel:** `instaling-bot-4.4.1-macos-x64.pkg`
+- **Windows:** `instaling-bot-4.5.0-setup-win64.exe` (NSIS, x64)
+- **macOS Apple Silicon:** `instaling-bot-4.5.0-macos-arm64.pkg`
+- **macOS Intel:** `instaling-bot-4.5.0-macos-x64.pkg`
 
 Instalator desktopowy zawiera własną przeglądarkę Chrome for Testing. Nie trzeba instalować Node.js ani Chrome.
 
@@ -156,7 +157,7 @@ Wersja 4.3.1 uporządkowała też tempo pracy na telefonie: bot myśli przed pis
 
 ### 🤖 Android: APK (zalecane)
 
-1. Pobierz `instaling-bot-4.4.1-android.apk` z [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest).
+1. Pobierz `instaling-bot-4.5.0-android.apk` z [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest).
 2. Otwórz plik na telefonie i zezwól na instalację z tego źródła (Android zapyta raz).
 3. Uruchom **instaling-bot**, zaloguj się na `instaling.pl` w oknie aplikacji.
 4. Wejdź na stronę nauki i naciśnij **Start** na górnym pasku.
@@ -186,7 +187,7 @@ Panel userscriptu ma Start/Stop, PL/EN, licznik odpowiedzi, przełączany **pane
 
 Dla osób, które wolą osobną aplikację:
 
-1. Pobierz `instaling-bot-4.4.1-ios.ipa` z najnowszego wydania.
+1. Pobierz `instaling-bot-4.5.0-ios.ipa` z najnowszego wydania.
 2. Zainstaluj [SideStore](https://sidestore.io/) lub AltStore i dodaj plik IPA.
 3. Zaloguj się na `instaling.pl` w aplikacji i naciśnij **Start**.
 
@@ -420,6 +421,11 @@ APK release buduje `./gradlew :app:assembleRelease`; bez sekretów `ANDROID_KEYS
 
 
 ## 📦 Ostatnie zmiany
+
+### 4.5.0 — 2026-12-07
+
+- 📱 **Niegaszenie ekranu podczas sesji** na Androidzie i iOS. W ustawieniach sesji jest nowy przełącznik (domyślnie wyłączony): telefon nie wygasza ani nie blokuje ekranu, dopóki bot pracuje. Po Stopie, końcu sesji lub błędzie blokada wraca natychmiast.
+- 🔢 **Wersja `4.5.0`** (userscript `4.5.0`, iOS 4.5.0 / 40500).
 
 ### 4.4.1 — 2026-12-07
 

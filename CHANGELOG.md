@@ -2,6 +2,11 @@
 
 All notable changes to this fork are documented here.
 
+## [4.5.0] - 2026-12-07
+
+### Added
+- **Keep the screen on during a session (Android and iOS).** A new option in the mobile settings, off by default, stops the phone from dimming or locking while the bot is running. Android uses `FLAG_KEEP_SCREEN_ON`; iOS sets `UIApplication.shared.isIdleTimerDisabled`. It is enabled only while a session is actually running and released immediately on stop, finish or error, so it does not drain the battery outside a session.
+
 ## [4.4.1] - 2026-12-07
 
 ### Fixed

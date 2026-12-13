@@ -28,6 +28,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
@@ -39,6 +40,7 @@ import android.webkit.WebResourceRequest;
 import android.widget.ArrayAdapter;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -99,6 +101,7 @@ public class MainActivity extends Activity {
     private String language = "pl";
     private volatile String bridgeToken = "";
     private String lastStatus = "idle";
+    private boolean lastRunning = false;
     private int answers = 0;
     private int correct = 0;
 
@@ -123,7 +126,8 @@ public class MainActivity extends Activity {
                     "Pauza przed pisaniem min (ms)", "Pauza przed pisaniem max (ms)",
                     "Pauza po b\u0142\u0119dzie min (ms)", "Pauza po b\u0142\u0119dzie max (ms)",
                     "Pauza po poprawnej min (ms)", "Pauza po poprawnej max (ms)",
-                    "Wesprzyj na Ko-fi", "Tygodniowy cel sesji"},
+                    "Wesprzyj na Ko-fi", "Tygodniowy cel sesji",
+                    "Nie wygaszaj ekranu podczas sesji"},
             // en
             {"Start", "Stop", "Ready", "Starting...", "Working...", "Stopping...",
                     "Session finished", "Error", "Stopped", "Daily reminder",
@@ -143,7 +147,8 @@ public class MainActivity extends Activity {
                     "Min pause before typing (ms)", "Max pause before typing (ms)",
                     "Min pause after a mistake (ms)", "Max pause after a mistake (ms)",
                     "Min pause after a correct answer (ms)", "Max pause after a correct answer (ms)",
-                    "Support on Ko-fi", "Weekly session goal"}
+                    "Support on Ko-fi", "Weekly session goal",
+                    "Keep screen on during session"}
     };
     // Label indexes beyond the original block, appended so the older indices stay put.
     private static final int L_NAV_MIN = 33;
@@ -174,6 +179,7 @@ public class MainActivity extends Activity {
     private static final int L_REVIEW_CORRECT_MAX = 58;
     private static final int L_KOFI = 59;
     private static final int L_WEEKLY_GOAL = 60;
+    private static final int L_KEEP_SCREEN = 61;
     // Repeat choices in minutes, matching the desktop select.
     private static final int[] REPEAT_MINUTES = {0, 15, 30, 60, 120, 180};
 
@@ -621,6 +627,13 @@ public class MainActivity extends Activity {
         statusView.setText(status);
     }
 
+    /** Keeps the display awake only while a session runs and the option is on. */
+    private void applyKeepScreenOn() {
+        boolean keep = lastRunning && prefs.getBoolean("keep_screen_on", false);
+        if (keep) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
     // --- settings --------------------------------------------------------
 
     private void openSettings() {
@@ -689,6 +702,14 @@ public class MainActivity extends Activity {
         content.addView(fieldLabel(label(L_WEEKLY_GOAL)));
         content.addView(weeklyGoal);
 
+        final CheckBox keepScreen = new CheckBox(this);
+        keepScreen.setText(label(L_KEEP_SCREEN));
+        keepScreen.setTextColor(C_INK);
+        keepScreen.setTextSize(13);
+        keepScreen.setTypeface(classicTypeface(Typeface.BOLD));
+        keepScreen.setChecked(prefs.getBoolean("keep_screen_on", false));
+        content.addView(keepScreen);
+
         ScrollView scroll = new ScrollView(this);
         scroll.addView(content);
 
@@ -698,7 +719,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton(label(16), (dialog, which) -> saveSettings(
                         validity, thinkMin, thinkMax, reviewMin, reviewMax,
                         reviewCorrectMin, reviewCorrectMax, typeMin, typeMax,
-                        typoChance, pauseChance, weeklyGoal, time, repeat.getSelectedItemPosition()))
+                        typoChance, pauseChance, weeklyGoal, keepScreen, time, repeat.getSelectedItemPosition()))
                 .setNeutralButton(label(L_RESET), (dialog, which) -> resetToDefaults())
                 .setNegativeButton(label(17), null)
                 .show();
@@ -726,8 +747,10 @@ public class MainActivity extends Activity {
                 .putInt("reminder_minute", DEFAULT_REMINDER_MINUTE)
                 .putInt("reminder_repeat", 0)
                 .putInt("reminder_weekly_goal", 0)
+                .putBoolean("keep_screen_on", false)
                 .apply();
         applyConfigToEngine();
+        applyKeepScreenOn();
         if (prefs.getBoolean("reminder", false)) scheduleReminder();
         refreshStats();
         Toast.makeText(this, label(L_RESET_DONE), Toast.LENGTH_SHORT).show();
@@ -806,7 +829,7 @@ public class MainActivity extends Activity {
                               EditText reviewCorrectMin, EditText reviewCorrectMax,
                               EditText typeMin, EditText typeMax,
                               EditText typoChance, EditText pauseChance, EditText weeklyGoal,
-                              int[] time, int repeatIndex) {
+                              CheckBox keepScreen, int[] time, int repeatIndex) {
         int percent = clamp(parseInt(validity.getText().toString(), 80), 0, 100);
         int thinkMinValue = clamp(parseInt(thinkMin.getText().toString(), 1500), 0, 120000);
         int thinkMaxValue = clamp(parseInt(thinkMax.getText().toString(), 4000), 0, 120000);
@@ -842,8 +865,10 @@ public class MainActivity extends Activity {
                 .putInt("reminder_minute", time[1])
                 .putInt("reminder_repeat", repeat)
                 .putInt("reminder_weekly_goal", weekly)
+                .putBoolean("keep_screen_on", keepScreen.isChecked())
                 .apply();
         applyConfigToEngine();
+        applyKeepScreenOn();
         if (prefs.getBoolean("reminder", false)) scheduleReminder();
         refreshStats();
         Toast.makeText(this, label(19), Toast.LENGTH_SHORT).show();
@@ -1038,6 +1063,8 @@ public class MainActivity extends Activity {
                 correct = state.optInt("correct", correct);
                 countsView.setText(answers + " / " + correct);
                 boolean running = state.optBoolean("running", false);
+                lastRunning = running;
+                applyKeepScreenOn();
                 startButton.setEnabled(!running);
                 stopButton.setEnabled(running);
             }

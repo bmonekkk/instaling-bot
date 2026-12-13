@@ -9,7 +9,8 @@ paska) i niezawodnie chowa klawiaturę. Android używa tych samych, kompaktowych
 co iOS, a pasek stanu z zegarem płynnie przedłuża gradient paska tytułu. Wszystkie warianty mobilne używają tego samego
 silnika co desktop: odpowiedzi, literówki, zapamiętywanie słówek i interfejs PL/EN. Mają
 też te same **ustawienia** (poprawność odpowiedzi, trzy zakresy pauz, czasy pisania,
-literówki, godzina i częstotliwość przypomnienia, **tygodniowy cel sesji**), przycisk
+literówki, godzina i częstotliwość przypomnienia, **tygodniowy cel sesji**, **niegaszenie
+ekranu podczas sesji**), przycisk
 **Przywróć domyślne** oraz **pełne statystyki** z zakładkami tydzień / miesiąc / rok /
 wszystko (sesje, odpowiedzi, skuteczność, nowe słówka, czas i aktywne dni).
 
@@ -23,7 +24,7 @@ otwartej aplikacji lub karcie — telefon może wstrzymać WebView w tle.
 
 ## Android: APK (zalecane)
 
-1. Pobierz `instaling-bot-4.4.1-android.apk` z
+1. Pobierz `instaling-bot-4.5.0-android.apk` z
    [najnowszego wydania](https://github.com/bmonekkk/instaling-bot/releases/latest).
 2. Otwórz plik i zezwól na instalację z tego źródła.
 3. Zaloguj się na `instaling.pl` w aplikacji.
@@ -37,7 +38,9 @@ dzisiejsze statystyki. Gdy jest nowsze wydanie, pojawia się przycisk **Aktualiz
   (`think_min`/`think_max`), pauza po błędzie lub nowym słówku (`review_min`/`review_max`),
   pauza po poprawnej odpowiedzi (`review_correct_min`/`review_correct_max`), czasy pisania
   (`type_min`/`type_max`), szanse na pauzę i literówkę (`type_pause_chance`, `typo_chance`)
-  oraz godzina i częstotliwość przypomnienia, a także **tygodniowy cel sesji**. Przycisk
+  oraz godzina i częstotliwość przypomnienia, **tygodniowy cel sesji** oraz **niegaszenie
+  ekranu podczas sesji** (domyślnie wyłączone; ekran nie gaśnie tylko wtedy, gdy bot
+  pracuje). Przycisk
   **Przywróć domyślne** resetuje wszystko poza loginem, hasłem i językiem. Wartości
   zapisują się w aplikacji i działają od razu.
 - **Statystyki (📊):** panel z zakładkami tydzień / miesiąc / rok / wszystko — sesje,
@@ -75,7 +78,7 @@ usunięte; przypomnienia i tygodniowy cel sesji są w aplikacjach desktop, Andro
 
 ## iOS: IPA dla SideStore / AltStore
 
-1. Pobierz `instaling-bot-4.4.1-ios.ipa` z najnowszego wydania.
+1. Pobierz `instaling-bot-4.5.0-ios.ipa` z najnowszego wydania.
 2. Zainstaluj [SideStore](https://sidestore.io/) lub AltStore i dodaj IPA.
 3. Zaloguj się na `instaling.pl` i naciśnij **Start**.
 

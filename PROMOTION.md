@@ -197,23 +197,21 @@ Zostaw pierwszy komentarz z detalami o silniku i odpowiadaj na pytania o regulam
 ### 4e. GitHub Discussions (ogłoszenie o wydaniu)
 
 Opublikowane: https://github.com/bmonekkk/instaling-bot/discussions/3
-Tytuł: **🛠️ instaling-bot 4.4.1 — reklama premium już nie zatrzymuje bota**
+Tytuł: **🛠️ instaling-bot 4.5.0 — telefon nie gaśnie w trakcie sesji**
 
-Ton jest celowo swobodny, a treść wypunktowana: nowa strona „Dodatkowe słówka” z samym
-przyciskiem **Pomiń** (reklama konta premium) była pokazywana zamiast wyniku nowego słówka,
-przez co bot czekał na „Następne” i kończył błędem. 4.4.1 wykrywa ją i klika **Pomiń** na
-desktopie, Androidzie i iOS. Reszta z 4.4.0 (tygodniowy cel sesji, natywne logowanie na iOS,
-poprawka startu sesji, userscript bez przypomnień) i z 4.3.x (powiadomienia macOS, hasło w
-pęku kluczy) zostaje. To jedyne miejsce, gdzie opisujemy zmiany w wydaniu — posty promocyjne
-(4a–4d) mają przedstawiać projekt, a nie changelog.
+Ton jest celowo swobodny, a treść wypunktowana: nowa opcja **niegaszenia ekranu podczas
+sesji** w aplikacjach Android i iOS (domyślnie wyłączona; ekran blokuje się przed
+uśpieniem tylko wtedy, gdy bot pracuje, a po Stopie, końcu sesji lub błędzie blokada
+wraca natychmiast). Reszta z 4.4.x (tygodniowy cel sesji, natywne logowanie na iOS,
+pomijanie reklamy premium, poprawka startu sesji, userscript bez przypomnień) i z 4.3.x
+(powiadomienia macOS, hasło w pęku kluczy) zostaje. To jedyne miejsce, gdzie opisujemy
+zmiany w wydaniu — posty promocyjne (4a–4d) mają przedstawiać projekt, a nie changelog.
 
 ### 4f. Krótkie „co nowego" — tylko do posta o wydaniu
 
-- poprawka: reklama premium „Dodatkowe słówka” z przyciskiem „Pomiń” nie zatrzymuje już bota,
-- dotyczy desktopu/CLI, Androida i iOS,
-- tygodniowy cel sesji i natywne logowanie na iOS (z 4.4.0) bez zmian,
-- userscript bez przypomnień, poprawka startu sesji na telefonie,
-- powiadomienia macOS i hasło w pęku kluczy (z 4.3.x) bez zmian,
+- nowość: **niegaszenie ekranu podczas sesji** na Androidzie i iOS (opcja w ustawieniach, domyślnie wyłączona),
+- ekran blokuje się tylko podczas pracy bota; Stop, koniec sesji lub błąd natychmiast zdejmują blokadę,
+- tygodniowy cel sesji, natywne logowanie na iOS i pomijanie reklamy premium (z 4.4.x) bez zmian,
 - jeden silnik na desktop, Androida, iOS, userscript i CLI,
 - bez backendu i bez telemetrii.
 

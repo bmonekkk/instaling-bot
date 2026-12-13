@@ -38,6 +38,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
     private var pageReady = false
     private var pendingStart = false
     private var lastStatus = "idle"
+    private var lastRunning = false
     private var loginSheetVisible = false
     private var loginSheetDismissed = false
 
@@ -59,7 +60,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
                "Pauza po błędzie min (ms)", "Pauza po błędzie max (ms)",
                "Pauza po poprawnej min (ms)", "Pauza po poprawnej max (ms)",
                "Wesprzyj na Ko-fi", "Tygodniowy cel sesji", "Logowanie", "Zaloguj",
-               "Email / login", "Hasło"],
+               "Email / login", "Hasło", "Nie wygaszaj ekranu podczas sesji"],
         "en": ["Start", "Stop", "Ready", "Starting...", "Working...", "Stopping...",
                "Session finished", "Error", "Stopped", "Update",
                "Session settings", "Answer accuracy (%)", "Repeat reminder",
@@ -78,7 +79,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
                "Min pause after a mistake (ms)", "Max pause after a mistake (ms)",
                "Min pause after a correct answer (ms)", "Max pause after a correct answer (ms)",
                "Support on Ko-fi", "Weekly session goal", "Log in", "Log in",
-               "Email / login", "Password"]
+               "Email / login", "Password", "Keep screen on during session"]
     ]
 
     private func label(_ index: Int) -> String {
@@ -95,6 +96,12 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         case "stopped": return label(8)
         default: return label(2)
         }
+    }
+
+    /// Keeps the display awake only while a session runs and the option is on.
+    private func applyKeepScreenOn() {
+        UIApplication.shared.isIdleTimerDisabled =
+            lastRunning && UserDefaults.standard.bool(forKey: "keep_screen_on")
     }
 
     override func viewDidLoad() {
@@ -365,6 +372,8 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             let answers = state["answers"] as? Int ?? 0
             let correct = state["correct"] as? Int ?? 0
             let running = state["running"] as? Bool ?? false
+            lastRunning = running
+            applyKeepScreenOn()
             countsLabel.text = "\(answers) / \(correct)"
             startButton.isEnabled = !running
             stopButton.isEnabled = running
@@ -665,6 +674,16 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         stack.addArrangedSubview(makeFieldLabel(label(57)))
         stack.addArrangedSubview(weeklyGoalField)
 
+        let keepScreenSwitch = UISwitch()
+        keepScreenSwitch.isOn = UserDefaults.standard.bool(forKey: "keep_screen_on")
+        keepScreenSwitch.onTintColor = ClassicPalette.title1
+        let keepScreenRow = UIStackView(arrangedSubviews: [
+            makeFieldLabel(label(62)), UIView(), keepScreenSwitch
+        ])
+        keepScreenRow.axis = .horizontal
+        keepScreenRow.alignment = .center
+        stack.addArrangedSubview(keepScreenRow)
+
         let buttons = UIStackView()
         buttons.axis = .horizontal
         buttons.spacing = 10
@@ -676,6 +695,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             guard let self else { return }
             self.resetToDefaults()
             self.applyConfigToEngine()
+            self.applyKeepScreenOn()
             if UserDefaults.standard.bool(forKey: "reminder") {
                 self.scheduleReminder()
             }
@@ -719,7 +739,9 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             UserDefaults.standard.set(repeatSelection.value, forKey: "reminder_repeat")
             let weeklyGoalValue = min(99, max(0, Int(weeklyGoalField.text ?? "") ?? 0))
             UserDefaults.standard.set(weeklyGoalValue, forKey: "reminder_weekly_goal")
+            UserDefaults.standard.set(keepScreenSwitch.isOn, forKey: "keep_screen_on")
             self.applyConfigToEngine()
+            self.applyKeepScreenOn()
             if UserDefaults.standard.bool(forKey: "reminder") {
                 self.scheduleReminder()
             }
@@ -1029,6 +1051,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         defaults.set(Self.defaultReminderMinute, forKey: "reminder_minute")
         defaults.set(0, forKey: "reminder_repeat")
         defaults.set(0, forKey: "reminder_weekly_goal")
+        defaults.set(false, forKey: "keep_screen_on")
     }
 
     // MARK: - Statistics
